@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:sabitoo/Widgets/Auth/input_Fields.dart';
 import 'package:sabitoo/screens/code_screen.dart';
@@ -18,8 +19,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
   /// Toggle State
   bool _isEmailSelected = true; // Default to Email
-  /// Language state
-  bool _isFrench = false;
+
 
   /// Loading State
   bool _isLoading = false;
@@ -50,6 +50,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isFrench = context.locale.languageCode == 'fr';
+
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
@@ -64,7 +66,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             onPressed: () => Navigator.pop(context),
             icon: Icon(Icons.arrow_back, color: Colors.black, size: 14,),
             label: Text(
-                _isFrench ? 'Retour' : 'Back',
+              'back_btn'.tr(),
                 style: TextStyle(
                     color: Colors.black,
                     fontFamily: 'Roboto',
@@ -80,9 +82,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             padding: const EdgeInsets.only(right: 14),
             child: ElevatedButton(
               onPressed: (){
-                setState(() {
-                  _isFrench = !_isFrench;
-                });
+                context.setLocale(isFrench ? const Locale('en') : const Locale('fr'));
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: Color(0xFF3F4FE2),
@@ -92,7 +92,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 ),
               ),
               child: Text(
-                _isFrench ? "FR" : "EN",
+                context.locale.languageCode.toUpperCase(),
+
                 style: TextStyle(
                     color: Color(0xFFFFF8F8),
                     fontSize: 14,
@@ -155,7 +156,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                             SizedBox(height: 11),
 
                             Text(
-                              _isFrench ? "Mot de passe oublié" : "Forgot Password",
+                              "forgot_title".tr(),
                               style: TextStyle(
                                 color: Color(0xFF000000),
                                 fontFamily: 'Roboto',
@@ -165,9 +166,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                             ),
 
                             Text(
-                                _isFrench
-                                    ? "Entrez votre adresse e-mail pour recevoir un code de vérification"
-                                    : "Enter your email address to receive a verification code",
+                                "forgot_subtitle".tr(),
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 color: Color(0xFF4B5563),
@@ -202,8 +201,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
                             /// Email or Phone Field as per toggle selection
                             _isEmailSelected
-                                ? InputFields(controller: emailController, icon: Icons.email_outlined, hintText: _isFrench? 'Entrez votre Email' : 'Enter Your Email')
-                                : InputFields(controller: phoneNumberController, icon: Icons.phone_outlined, isNumeric: true, hintText: _isFrench? 'Entrez votre Numéro de téléphone' : 'Enter Your Phone Number'),
+                                ? InputFields(controller: emailController, icon: Icons.email_outlined, hintText: "email_placeholder".tr())
+                                : InputFields(controller: phoneNumberController, icon: Icons.phone_outlined, isNumeric: true, hintText: "phone_placeholder".tr()),
                             SizedBox(height: 30),
 
                             /// SignUp Button
@@ -230,7 +229,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                                     ),
                                     const SizedBox(width: 10),
                                     Text(
-                                      _isFrench ? 'Envoi...' : 'Sending...',
+                                      "sending".tr(),
                                       style: const TextStyle(
                                         color: Colors.white,
                                         fontSize: 13,
@@ -244,7 +243,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Text(
-                                    _isFrench ? 'Continuer' : 'Continue',
+                                    'btn_continue'.tr(),
                                     style: const TextStyle(
                                       color: Colors.white,
                                       fontSize: 13,
@@ -280,9 +279,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     // Get the display text based on language
     String displayText;
     if (mode == 'Email') {
-      displayText = _isFrench ? 'E-mail' : 'Email'; // Added French translation
+      displayText = "email_toggle".tr();
     } else {
-      displayText = _isFrench ? 'Téléphone' : 'Phone'; // Added French translation
+      displayText = "phone_toggle".tr();
     }
 
     return GestureDetector(

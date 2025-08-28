@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:sabitoo/screens/login_screen.dart';
 import 'package:sabitoo/screens/signUp_screen.dart';
@@ -10,12 +11,13 @@ class LoginOrSignupScreen extends StatefulWidget {
 }
 
 class _LoginOrSignupScreenState extends State<LoginOrSignupScreen> {
-
   /// Language state
-  bool _isFrench = false;
+  // bool _isFrench = false;
 
   @override
   Widget build(BuildContext context) {
+    final isFrench = context.locale.languageCode == 'fr';
+
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
@@ -28,10 +30,8 @@ class _LoginOrSignupScreenState extends State<LoginOrSignupScreen> {
           Padding(
             padding: const EdgeInsets.only(right: 14),
             child: ElevatedButton(
-              onPressed: (){
-                setState(() {
-                  _isFrench = !_isFrench;
-                });
+              onPressed: () {
+                context.setLocale(isFrench ? const Locale('en') : const Locale('fr'));
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: Color(0xFF3F4FE2),
@@ -41,12 +41,12 @@ class _LoginOrSignupScreenState extends State<LoginOrSignupScreen> {
                 ),
               ),
               child: Text(
-                _isFrench ? "FR" : "EN",
+                context.locale.languageCode.toUpperCase(),
                 style: TextStyle(
-                    color: Color(0xFFFFF8F8),
-                    fontSize: 14,
-                    fontFamily: 'Roboto',
-                    fontWeight: FontWeight.w600
+                  color: Color(0xFFFFF8F8),
+                  fontSize: 14,
+                  fontFamily: 'Roboto',
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
@@ -59,11 +59,8 @@ class _LoginOrSignupScreenState extends State<LoginOrSignupScreen> {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFFFFFFFF),
-              Color(0xFFFFFFFF),
-            ],
-          )
+            colors: [Color(0xFFFFFFFF), Color(0xFFFFFFFF)],
+          ),
         ),
 
         child: Center(
@@ -72,120 +69,123 @@ class _LoginOrSignupScreenState extends State<LoginOrSignupScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                 Container(
-                   height: 339,
-                   width: 299,
-                   decoration: BoxDecoration(
-                     color: Color(0xFFFFF8F8),
-                     border: Border.all(
-                       color: Color(0xFFD1D5DB),
-                       width: 1,
-                       strokeAlign: BorderSide.strokeAlignInside,
-                     ),
-                     borderRadius: BorderRadius.circular(10),
-                   ),
+                  Container(
+                    height: 339,
+                    width: 299,
+                    decoration: BoxDecoration(
+                      color: Color(0xFFFFF8F8),
+                      border: Border.all(
+                        color: Color(0xFFD1D5DB),
+                        width: 1,
+                        strokeAlign: BorderSide.strokeAlignInside,
+                      ),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
 
-                   child: Padding(
-                     padding: const EdgeInsets.symmetric(horizontal: 22.0),
-                     child: Column(
-                       mainAxisAlignment: MainAxisAlignment.center,
-                       crossAxisAlignment: CrossAxisAlignment.center,
-                       children: [
-                         /// Texts
-                         Text(
-                           "SABITOO",
-                           style: TextStyle(
-                             color: Color(0xFF000000),
-                             fontFamily: 'Roboto',
-                             fontSize: 32,
-                             fontWeight: FontWeight.bold,
-                           ),
-                         ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 22.0),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          /// Texts
+                          Text(
+                            "app_name".tr(),
+                            style: TextStyle(
+                              color: Color(0xFF000000),
+                              fontFamily: 'Roboto',
+                              fontSize: 32,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
 
-                         Text(
-                           _isFrench
-                               ? "Bienvenue à SABITOO"
-                               : "Welcome to SABITOO",
-                           style: TextStyle(
-                             color: Color(0xFF2563EB),
-                             fontFamily: 'Roboto',
-                             fontSize: 20,
-                             fontWeight: FontWeight.w400,
-                           ),
-                         ),
+                          Text(
+                            "welcome".tr(),
+                            style: TextStyle(
+                              color: Color(0xFF2563EB),
+                              fontFamily: 'Roboto',
+                              fontSize: 20,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
 
-                         Text(
-                           _isFrench
-                               ? "Connectez-vous, apprenez et partagez avec votre école"
-                               : "Connect, Learn & Share with your school",
-                           style: TextStyle(
-                             color: Color(0xFF4B5563),
-                             fontFamily: 'Roboto',
-                             fontSize: 13,
-                             fontWeight: FontWeight.normal,
-                           ),
-                         ),
-                         SizedBox(height: 39,),
+                          Text(
+                            "connect_learn_share".tr(),
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: Color(0xFF4B5563),
+                              fontFamily: 'Roboto',
+                              fontSize: 13,
+                              fontWeight: FontWeight.normal,
+                            ),
+                          ),
+                          SizedBox(height: 39),
 
-                         /// SignUp Button
-                         ElevatedButton(
-                           onPressed: () {
-                             Navigator.push(
-                                 context, MaterialPageRoute(builder: (context) => const SignUpScreen())
-                             );
-                           },
-                           style: ElevatedButton.styleFrom(
-                             backgroundColor: const Color(0xFF2563EB),
-                             shape: RoundedRectangleBorder(
-                               borderRadius: BorderRadius.circular(10),
-                             ),
-                             minimumSize: Size(250, 45),
-                           ),
-                           child: Text(
-                             _isFrench ? 'S\'inscrire' : 'Sign Up',
-                             style: TextStyle(
-                               color: Colors.white,
-                               fontSize: 13,
-                               fontFamily: 'Roboto',
-                               fontWeight: FontWeight.bold,
-                             ),
-                           ),
-                         ),
-                         SizedBox(height: 15,),
+                          /// SignUp Button
+                          ElevatedButton(
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => const SignUpScreen(),
+                                ),
+                              );
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF2563EB),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              minimumSize: Size(250, 45),
+                            ),
+                            child: Text(
+                              "btn_signup".tr(),
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 13,
+                                fontFamily: 'Roboto',
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                          SizedBox(height: 15),
 
-                         /// Login Button
-                         OutlinedButton(
-                           onPressed: () {
-                             Navigator.push(
-                                 context, MaterialPageRoute(builder: (context) => const LoginScreen())
-                             );
-                           },
-                           style: OutlinedButton.styleFrom(
-                             minimumSize: Size(250, 45),
-                             backgroundColor: const Color(0xFFFFF8F8),
-                             side: BorderSide(
-                               color: Color(0xFF2563EB),
-                               width: 1,
-                             ),
-                             shape: RoundedRectangleBorder(
-                               borderRadius: BorderRadius.circular(10),
-                             ),
-                           ),
-                           child: Text(
-                             _isFrench? 'Se Connecter' : 'Login',
-                             style: TextStyle(
-                               color: Color(0xFF2563EB),
-                               fontSize: 13,
-                               fontFamily: 'Roboto',
-                               fontWeight: FontWeight.bold,
-                             ),
-                           ),
-                         ),
-                       ]
-                     ),
-                   ),
-                 )
-                ]
+                          /// Login Button
+                          OutlinedButton(
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => const LoginScreen(),
+                                ),
+                              );
+                            },
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: Size(250, 45),
+                              backgroundColor: const Color(0xFFFFF8F8),
+                              side: BorderSide(
+                                color: Color(0xFF2563EB),
+                                width: 1,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                            ),
+                            child: Text(
+                              "btn_login".tr(),
+                              style: TextStyle(
+                                color: Color(0xFF2563EB),
+                                fontSize: 13,
+                                fontFamily: 'Roboto',
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),

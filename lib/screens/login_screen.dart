@@ -1,7 +1,12 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:sabitoo/Widgets/Auth/input_Fields.dart';
 import 'package:sabitoo/screens/forgotPassword_screen.dart';
+import 'package:sabitoo/screens/home_screendart.dart';
 import 'package:sabitoo/screens/signUp_screen.dart';
+import 'package:easy_localization/easy_localization.dart';
+
+import '../services/auth_service.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -15,11 +20,48 @@ class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
 
-  /// Language state
-  bool _isFrench = false;
+  final AuthService _authService = AuthService();
+
+  bool isLoading = false;
+
+  /// Function to handle user sign-in
+  Future<void> signUserIn() async {
+    if (emailController.text.isEmpty || passwordController.text.isEmpty) {
+      return;
+    }
+
+    setState(() {
+      isLoading = true;
+    });
+
+    try {
+      await _authService.signInWithEmail(
+        emailController.text,
+        passwordController.text,
+      );
+
+      if (mounted) {
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(builder: (context) => HomeScreen()),
+              (route) => false,
+        );
+      }
+    } on FirebaseAuthException catch (e) {
+      // Handle Firebase Auth exceptions
+      print(e);
+    } finally {
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final isFrench = context.locale.languageCode == 'fr';
+
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
@@ -32,10 +74,8 @@ class _LoginScreenState extends State<LoginScreen> {
           Padding(
             padding: const EdgeInsets.only(right: 14),
             child: ElevatedButton(
-              onPressed: (){
-                setState(() {
-                  _isFrench = !_isFrench;
-                });
+              onPressed: () {
+                context.setLocale(isFrench ? const Locale('en') : const Locale('fr'));
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: Color(0xFF3F4FE2),
@@ -45,12 +85,12 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
               child: Text(
-                _isFrench ? "FR" : "EN",
+                context.locale.languageCode.toUpperCase(),
                 style: TextStyle(
-                    color: Color(0xFFFFF8F8),
-                    fontSize: 14,
-                    fontFamily: 'Roboto',
-                    fontWeight: FontWeight.w600
+                  color: Color(0xFFFFF8F8),
+                  fontSize: 14,
+                  fontFamily: 'Roboto',
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
@@ -60,14 +100,11 @@ class _LoginScreenState extends State<LoginScreen> {
 
       body: Container(
         decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Color(0xFFFFFFFF),
-                Color(0xFFFFFFFF),
-              ],
-            )
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFFFFFFFF), Color(0xFFFFFFFF)],
+          ),
         ),
 
         child: Center(
@@ -90,14 +127,17 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
 
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 22),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 24.0,
+                        vertical: 22,
+                      ),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           /// Texts
                           Text(
-                            _isFrench ? "S'identifier" : "Login",
+                            "login_title".tr(),
                             style: TextStyle(
                               color: Color(0xFF000000),
                               fontFamily: 'Roboto',
@@ -105,12 +145,19 @@ class _LoginScreenState extends State<LoginScreen> {
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                          SizedBox(height: 44,),
+                          SizedBox(height: 44),
 
                           /// Input Fields + Forgot Password
-                          InputFields(controller: emailController, hintText: _isFrench? 'Email' : 'Email'),
+                          InputFields(
+                            controller: emailController,
+                            hintText: "email_hintText".tr(),
+                          ),
                           SizedBox(height: 16),
-                          InputFields(controller: passwordController, hintText: _isFrench? 'Mot de passe' : 'Password', isPassword: true),
+                          InputFields(
+                            controller: passwordController,
+                            hintText: "password_hintText".tr(),
+                            isPassword: true,
+                          ),
                           SizedBox(height: 5),
 
                           Row(
@@ -120,30 +167,29 @@ class _LoginScreenState extends State<LoginScreen> {
                                 onTap: () {
                                   Navigator.push(
                                     context,
-                                    MaterialPageRoute(builder: (context) => const ForgotPasswordScreen()), // Navigate to LoginScreen
+                                    MaterialPageRoute(
+                                      builder: (context) =>
+                                          const ForgotPasswordScreen(),
+                                    ), // Navigate to LoginScreen
                                   );
                                 },
                                 child: Text(
-                                  _isFrench ? 'Mot de passe oublié ?' : 'Forgot Password ?',
-                                   style: TextStyle(
-                                     color: Color(0xFF2563EB),
-                                     fontSize: 13,
-                                     fontFamily: 'Roboto',
-                                     fontWeight: FontWeight.normal,
-                                   ),
+                                  "forgot_password_q".tr(),
+                                  style: TextStyle(
+                                    color: Color(0xFF2563EB),
+                                    fontSize: 13,
+                                    fontFamily: 'Roboto',
+                                    fontWeight: FontWeight.normal,
+                                  ),
                                 ),
                               ),
-                            ]
+                            ],
                           ),
-                          SizedBox(height: 18,),
+                          SizedBox(height: 18),
 
                           /// Login Button
                           ElevatedButton(
-                            onPressed: () {
-                              // Navigator.push(
-                              //     context, MaterialPageRoute(builder: (context) => const SignUpScreen())
-                              // );
-                            },
+                            onPressed: signUserIn,
                             style: ElevatedButton.styleFrom(
                               backgroundColor: const Color(0xFF2563EB),
                               shape: RoundedRectangleBorder(
@@ -152,7 +198,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               minimumSize: Size(250, 45),
                             ),
                             child: Text(
-                              _isFrench ? 'S\'identifier' : 'Login',
+                              "btn_login".tr(),
                               style: TextStyle(
                                 color: Colors.white,
                                 fontSize: 13,
@@ -161,29 +207,33 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                             ),
                           ),
-                          SizedBox(height: 15,),
+                          SizedBox(height: 15),
 
                           /// Dont have an account
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Text(
-                                _isFrench? 'Vous n\'avez pas de compte? ' : 'Don\'t have an account? ',
+                              "no_account_q".tr(),
                                 style: TextStyle(
                                   fontSize: 10,
                                   color: Colors.black,
                                 ),
                               ),
+
                               /// Signup link
                               GestureDetector(
                                 onTap: () {
                                   Navigator.push(
                                     context,
-                                    MaterialPageRoute(builder: (context) => const SignUpScreen()), // Navigate to SignUpScreen
+                                    MaterialPageRoute(
+                                      builder: (context) =>
+                                          const SignUpScreen(),
+                                    ), // Navigate to SignUpScreen
                                   );
                                 },
                                 child: Text(
-                                  _isFrench? 'S\'inscrire' : 'Sign Up',
+                                  "btn_signup".tr(),
                                   style: TextStyle(
                                     fontSize: 10,
                                     color: Color(0xFF2563EB),
@@ -208,7 +258,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                               const SizedBox(width: 4),
                               Text(
-                                _isFrench? 'Bienvenue à SABITOO' : 'Welcome to SABITOO',
+                                "welcome".tr(),
                                 style: TextStyle(
                                   fontSize: 11,
                                   color: Colors.black,
@@ -216,11 +266,11 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                             ],
                           ),
-                        ]
+                        ],
                       ),
                     ),
                   ),
-                ]
+                ],
               ),
             ),
           ),

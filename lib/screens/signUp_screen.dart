@@ -1,5 +1,8 @@
+import 'package:easy_localization/easy_localization.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../Widgets/Auth/input_Fields.dart';
+import '../services/auth_service.dart';
 import '/screens/login_screen.dart';
 
 class SignUpScreen extends StatefulWidget {
@@ -16,28 +19,70 @@ class _SignUpScreenState extends State<SignUpScreen> {
   final TextEditingController passwordController = TextEditingController();
   final TextEditingController phoneNumberController = TextEditingController();
 
+  final AuthService _authService = AuthService();
+
   String? _selectedRole;
   String? _selectedSchool;
 
-  // Language state
-  bool _isFrench = false;
+
+  bool isLoading = false;
 
   List<String> get _schools => [
-    _isFrench ? 'Sélectionnez votre école' : 'Select Your School',
-    _isFrench ? 'Lycée Greenfield' : 'Greenfield High',
-    _isFrench ? 'Collège de Lagos' : 'Lagos City College',
-    _isFrench ? 'Académie Sunrise' : 'Sunrise Academy',
-    _isFrench ? 'Horizon Int\'l' : 'Horizon Int\'l',
+    'placeholder_school'.tr(),
+    'school_greenfield'.tr(),
+    'school_lagos'.tr(),
+    'school_sunrise'.tr(),
+    'school_horizon'.tr(),
   ];
+
+  /// Function to handle user sign-in
+  Future<void> signUserUp() async {
+    if (userNameController.text.isEmpty || emailController.text.isEmpty || passwordController.text.isEmpty || phoneNumberController.text.isEmpty || _selectedRole == null || _selectedSchool == null) {
+      return;
+    }
+
+    setState(() {
+      isLoading = true;
+    });
+
+    try {
+      await _authService.signUpWithEmail(
+        userNameController.text,
+        emailController.text,
+        passwordController.text,
+        phoneNumberController.text,
+        _selectedRole!,
+        _selectedSchool!,
+      );
+
+      if (mounted) {
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(builder: (context) => LoginScreen()),
+              (route) => false,
+        );
+      }
+    } on FirebaseAuthException catch (e) {
+      // Handle Firebase Auth exceptions
+      print(e);
+    } finally {
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final isFrench = context.locale.languageCode == 'fr';
+
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
         elevation: 0,
         scrolledUnderElevation: 0,
-        backgroundColor: Colors.transparent,
+        // backgroundColor: Colors.transparent,
 
         actions: [
           /// Language Button
@@ -46,10 +91,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
             child: ElevatedButton(
               onPressed: (){
                 setState(() {
-                  _isFrench = !_isFrench;
+                  context.setLocale(isFrench ? const Locale('en') : const Locale('fr'));
+
                   // Reset selections when language changes
                   _selectedRole = null;
-                  _selectedSchool = _schools[0];
+                  _selectedSchool = null;
                 });
               },
               style: ElevatedButton.styleFrom(
@@ -60,7 +106,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 ),
               ),
               child: Text(
-                _isFrench ? "FR" : "EN",
+                context.locale.languageCode.toUpperCase(),
+
                 style: TextStyle(
                     color: Color(0xFFFFF8F8),
                     fontSize: 14,
@@ -90,10 +137,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    // SizedBox(height: 32),
                     /// Main Form
                     Container(
-                      // height: 560,
                       width: 299,
                       decoration: BoxDecoration(
                         color: Color(0xFFFFF8F8),
@@ -113,7 +158,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                             SizedBox(height: 32),
                             /// Create Account Title
                             Text(
-                              _isFrench? 'Créer un Compte' : 'Create Account',
+                              "create_account".tr(),
                               style: TextStyle(
                                 fontFamily: 'Roboto',
                                 fontSize: 20,
@@ -123,19 +168,19 @@ class _SignUpScreenState extends State<SignUpScreen> {
                             SizedBox(height: 25),
 
                             /// Text Fields
-                            InputFields(controller: userNameController, hintText: _isFrench? 'Nom d\'utilisateur' : 'Username'),
+                            InputFields(controller: userNameController, hintText: "username_hintText".tr()),
                             SizedBox(height: 18),
-                            InputFields(controller: emailController, hintText: _isFrench? 'Email' : 'Email'),
+                            InputFields(controller: emailController, hintText: "email_hintText".tr(),),
                             SizedBox(height: 18),
-                            InputFields(controller: passwordController, hintText: _isFrench? 'Mot de passe' : 'Password', isPassword: true),
+                            InputFields(controller: passwordController, hintText: "password_hintText".tr(), isPassword: true),
                             SizedBox(height: 18),
-                            InputFields(controller: phoneNumberController, hintText: _isFrench? 'Numéro de téléphone' : 'Phone Number', isNumeric: true,),
+                            InputFields(controller: phoneNumberController, hintText: "phone_number_hintText".tr(), isNumeric: true,),
                             SizedBox(height: 14),
 
                               Align(
                                 alignment: Alignment.centerLeft,
                                 child: Text(
-                                  _isFrench? 'Sélectionnez votre rôle' : 'Select Your Role',
+                                  "label_select_role".tr(),
                                   textAlign: TextAlign.start, // Added textAlign property
                                   style: TextStyle(
                                     fontSize: 13,
@@ -149,13 +194,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
                               // Role chips
                               Row(
                                 children: [
-                                  _buildRoleChip(_isFrench? 'Étudiant' : 'Student'),
+                                  _buildRoleChip("role_student".tr()),
                                   const SizedBox(width: 7),
-                                  _buildRoleChip(_isFrench? 'Professeur' : 'Teacher'),
+                                  _buildRoleChip("role_teacher".tr()),
                                   const SizedBox(width: 7),
-                                  _buildRoleChip(_isFrench? 'Parent' : 'Parent'),
+                                  _buildRoleChip("role_parent".tr()),
                                   const SizedBox(width: 7),
-                                  _buildRoleChip(_isFrench? 'APE' : 'PTA'),
+                                  _buildRoleChip("role_pta".tr()),
                                 ],
                               ),
 
@@ -171,9 +216,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
                               height: 39,
                               width: 249, // Specify the width directly
                               child: ElevatedButton(
-                                onPressed: () {
-                                  //
-                                },
+                                onPressed: signUserUp,
+                                    // () {
+                                //
+                                // },
                                 style: ElevatedButton.styleFrom(
                                   minimumSize: Size(249, 39),
                                   backgroundColor: const Color(0xFF2563EB),
@@ -182,7 +228,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                                   ),
                                 ),
                                 child: Text(
-                                  _isFrench? 'Créer un Compte' : 'Create Account',
+                                  'btn_create_account'.tr(),
                                   style: TextStyle(
                                     color: Colors.white,
                                     fontSize: 10,
@@ -200,7 +246,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Text(
-                                  _isFrench? 'Vous avez déjà un compte? ' : 'Already have an account? ',
+                                  'already_have_account_q'.tr(),
                                   style: TextStyle(
                                     fontSize: 10,
                                     color: Colors.black,
@@ -216,7 +262,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                                     );
                                   },
                                   child: Text(
-                                    _isFrench? 'Se connecter' : 'Log In',
+                                    'login_link'.tr(),
                                     style: TextStyle(
                                       fontSize: 10,
                                       color: Color(0xFF2563EB),
@@ -241,7 +287,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                                 ),
                                 const SizedBox(width: 4),
                                 Text(
-                                  _isFrench? 'Bienvenue à SABITOO' : 'Welcome to SABITOO',
+                                  'welcome'.tr(),
                                   style: TextStyle(
                                     fontSize: 11,
                                     color: Colors.black,

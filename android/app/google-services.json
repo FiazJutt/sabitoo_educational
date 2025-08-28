@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "562170824702",
+    "firebase_url": "https://sabitoo-54f95-default-rtdb.firebaseio.com",
+    "project_id": "sabitoo-54f95",
+    "storage_bucket": "sabitoo-54f95.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:562170824702:android:904ed8d043674b566ce2af",
+        "android_client_info": {
+          "package_name": "com.example.sabitoo"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAinWUr70wzIy-KQO1I3GiCz2-119BLPyM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

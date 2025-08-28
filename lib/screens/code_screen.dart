@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:sabitoo/screens/create_NewPassword.dart';
@@ -20,7 +21,7 @@ class _CodeScreenState extends State<CodeScreen> {
   final List<FocusNode> focusNodes = List.generate(6, (index) => FocusNode());
 
   /// Language state
-  bool _isFrench = false;
+  // bool _isFrench = false;
   bool _isCodeFilled = false;
   bool _isCodeVerified = true;
 
@@ -151,21 +152,23 @@ class _CodeScreenState extends State<CodeScreen> {
       }
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
               behavior: SnackBarBehavior.floating,
-            margin: const EdgeInsets.only(left: 50, right: 50, bottom: 120),
+            margin: const EdgeInsets.only(left: 40, right: 40, bottom: 120),
               content: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Icon(
+                  const Icon(
                     Icons.cancel,
                     color: Color(0xFFEB2535),
                     size: 16,
                   ),
-                  SizedBox(width: 9),
+                  const SizedBox(width: 9),
 
                   Text(
-                    'Code Verification Failed',
-                    style: TextStyle(
+                    "verify_failed".tr(),
+                    style: const TextStyle(
                       color: Color(0xFFEB2535),
                       fontFamily: 'Roboto',
                       fontSize: 15,
@@ -174,12 +177,12 @@ class _CodeScreenState extends State<CodeScreen> {
                   ),
                 ],
               ),
-              duration: Duration(seconds: 2),
+              duration: const Duration(seconds: 2),
               backgroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
+              shape: const RoundedRectangleBorder(
                 borderRadius: BorderRadius.all(Radius.circular(5)),
               ),
-              padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
           ),
       );
     }
@@ -199,6 +202,8 @@ class _CodeScreenState extends State<CodeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isFrench = context.locale.languageCode == 'fr';
+
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
@@ -213,7 +218,7 @@ class _CodeScreenState extends State<CodeScreen> {
             onPressed: () => Navigator.pop(context),
             icon: const Icon(Icons.arrow_back, color: Colors.black, size: 14,),
             label: Text(
-                _isFrench ? 'Retour' : 'Back',
+                'back_btn'.tr(),
                 style: const TextStyle(color: Colors.black,
                     fontFamily: 'Roboto',
                     fontSize: 14,
@@ -228,9 +233,7 @@ class _CodeScreenState extends State<CodeScreen> {
             padding: const EdgeInsets.only(right: 14),
             child: ElevatedButton(
               onPressed: () {
-                setState(() {
-                  _isFrench = !_isFrench;
-                });
+                context.setLocale(isFrench ? const Locale('en') : const Locale('fr'));
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF3F4FE2),
@@ -240,7 +243,7 @@ class _CodeScreenState extends State<CodeScreen> {
                 ),
               ),
               child: Text(
-                _isFrench ? "FR" : "EN",
+                context.locale.languageCode.toUpperCase(),
                 style: TextStyle(
                     color: Color(0xFFFFF8F8),
                     fontSize: 14,
@@ -303,7 +306,7 @@ class _CodeScreenState extends State<CodeScreen> {
                             const SizedBox(height: 11),
 
                             Text(
-                              _isFrench ? 'Mot de passe oublié' : "Forgot Password",
+                              "code_title".tr(),
                               style: const TextStyle(
                                 color: Color(0xFF000000),
                                 fontFamily: 'Roboto',
@@ -315,7 +318,7 @@ class _CodeScreenState extends State<CodeScreen> {
                             Column(
                               children: [
                                 Text(
-                                  _isFrench ? 'Nous avons envoyé un code à 6 chiffres à' :"We've sent a 6-digit code to",
+                                  "code_sent_to".tr(),
                                   textAlign: TextAlign.center,
                                   style: const TextStyle(
                                     color: Color(0xFF4B5563),
@@ -357,13 +360,13 @@ class _CodeScreenState extends State<CodeScreen> {
                                 ),
                                 children: <TextSpan>[
                                   TextSpan(
-                                    text: _istimeover ? '' : (_isFrench ? "Code expire dans " : "Code expires in "),
+                                    text: _istimeover ? '' : "code_expires_in".tr(),
                                     style: const TextStyle(
                                       color: Color(0xFF9CA3AF),
                                     ),
                                   ),
                                   TextSpan(
-                                    text: _istimeover ? (_isFrench? 'Code a expiré' : 'Code has expired' ): _formatedTime.toString(),
+                                    text: _istimeover ? "code_expired".tr() : _formatedTime.toString(),
                                     style: TextStyle(
                                       color: Color(0xFFFF0000), // Red when expired, grey otherwise
                                     ),
@@ -388,7 +391,7 @@ class _CodeScreenState extends State<CodeScreen> {
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Text(
-                                      _isFrench ? 'Vérifier le code' : 'Verify Code',
+                                      "btn_verify_code".tr(),
                                       style: const TextStyle(
                                         color: Colors.white,
                                         fontSize: 13,
@@ -413,7 +416,7 @@ class _CodeScreenState extends State<CodeScreen> {
                                 onPressed: _resendCode,
                                 icon: const Icon(Icons.sync, color: Color(0xFF2563EB), size: 15,),
                                 label: Text(
-                                  _isFrench ? 'Reenvoyer le code' : 'Resend Code',
+                                 "btn_resend_code".tr(),
                                   style: const TextStyle(
                                       color: Color(0xFF2563EB),
                                       fontFamily: 'Roboto',
@@ -432,11 +435,11 @@ class _CodeScreenState extends State<CodeScreen> {
                                   ),
                                   children: <TextSpan>[
                                     TextSpan(
-                                      text: _isFrench ? 'Vous n\'avez pas reçu le code? ' : 'Didn\'t receive the code? ',
+                                      text: "no_code_q".tr(),
                                       style: TextStyle(color: Color(0xFF000000)),
                                     ),
                                     TextSpan(
-                                      text: _isFrench ? 'Attendez encore 5 minutes' : 'Wait for 5 more minutes',
+                                      text: "wait_more".tr(),
                                       style: TextStyle(color: Color(0xFF9CA3AF)),
                                     ),
                                   ],

@@ -1,4 +1,5 @@
-  import 'package:flutter/material.dart';
+  import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
   import 'package:flutter/services.dart';
   import 'login_screen.dart';
   
@@ -15,12 +16,7 @@
     final List<TextEditingController> codeControllers = List.generate(
         6, (index) => TextEditingController());
     final List<FocusNode> focusNodes = List.generate(6, (index) => FocusNode());
-  
-    /// Language state
-    bool _isFrench = false;
-  
-    /// Loading State
-    // bool _isLoading = false;
+
   
     @override
     void initState() {
@@ -51,6 +47,8 @@
   
     @override
     Widget build(BuildContext context) {
+      final isFrench = context.locale.languageCode == 'fr';
+
       return Scaffold(
         appBar: AppBar(
           automaticallyImplyLeading: false,
@@ -65,9 +63,8 @@
               padding: const EdgeInsets.only(right: 14),
               child: ElevatedButton(
                 onPressed: () {
-                  setState(() {
-                    _isFrench = !_isFrench;
-                  });
+                  context.setLocale(isFrench ? const Locale('en') : const Locale('fr'));
+
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF3F4FE2),
@@ -77,7 +74,8 @@
                   ),
                 ),
                 child: Text(
-                  _isFrench ? "FR" : "EN",
+                  context.locale.languageCode.toUpperCase(),
+
                   style: TextStyle(
                       color: Color(0xFFFFF8F8),
                       fontSize: 14,
@@ -136,9 +134,7 @@
                                 const SizedBox(height: 11),
   
                                 Text(
-                                  _isFrench
-                                      ? 'Mot de passe réinitialisé avec succès'
-                                      : "Password Successfully Reset",
+                                    'success_title'.tr(),
                                   style: const TextStyle(
                                     color: Color(0xFF000000),
                                     fontFamily: 'Roboto',
@@ -148,9 +144,7 @@
                                 ),
   
                                 Text(
-                                  _isFrench
-                                      ? 'Votre mot de passe a été mis à jour avec succès.'
-                                      : "Your Psssword has been updated Successfully.",
+                                  'success_subtitle'.tr(),
                                   textAlign: TextAlign.center,
                                   style: const TextStyle(
                                     color: Color(0xFF4B5563),
@@ -180,9 +174,7 @@
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       Text(
-                                        _isFrench
-                                            ? 'Continuer vers la connexion'
-                                            : 'Continue to Login',
+                                        '_btn_continue_to_login'.tr(),
                                         style: const TextStyle(
                                           color: Colors.white,
                                           fontSize: 13,
@@ -203,9 +195,7 @@
                                 const SizedBox(height: 24,),
   
                                 Text(
-                                  _isFrench
-                                      ? 'Redirection automatique... '
-                                      : 'Redirecting Automatically... ',
+                                    'redirectin'.tr(),
                                   style: TextStyle(
                                     color: Color(0xFF4B5563),
                                     fontSize: 10,

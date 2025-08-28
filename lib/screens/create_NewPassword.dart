@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:sabitoo/screens/reset_successfull.dart';
 import '../Widgets/Auth/input_Fields.dart';
@@ -23,7 +24,7 @@ class _CreateNewPasswordState extends State<CreateNewPassword> {
   bool isPasswordsMatch = false;
 
   // Language state
-  bool _isFrench = false;
+  // bool _isFrench = false;
 
   @override
   void initState() {
@@ -78,17 +79,17 @@ class _CreateNewPasswordState extends State<CreateNewPassword> {
     if (isPasswordHasUppercase) score++;
     if (isPasswordHasLowercase) score++;
 
-    if (score <= 2) return {'text': _isFrench? 'Faible' : 'Weak', 'color': Color(0xFFF87878)}; // Red
-    if (score <= 4) return {'text': _isFrench? 'Moyen' : 'Medium', 'color': Color(0xFFEAB308)}; // Yellow
-    return {'text': _isFrench? 'Fort' : 'Strong', 'color': Color(0xFF22C55E)}; // Green
+    if (score <= 2) return {'text': 'strength_weak'.tr(), 'color': Color(0xFFF87878)}; // Red
+    if (score <= 4) return {'text': 'strength_medium'.tr(), 'color': Color(0xFFEAB308)}; // Yellow
+    return {'text': 'strength_strong'.tr(), 'color': Color(0xFF22C55E)}; // Green
   }
 
   // Get strength color
   Color getStrengthColor() {
     String strengthText = getPasswordStrength()['text'];
-    if (strengthText == (_isFrench? 'Faible' : 'Weak')) return Color(0xFFF87878);
-    if (strengthText == (_isFrench? 'Moyen' : 'Medium')) return Color(0xFFEAB308);
-    if (strengthText == (_isFrench? 'Fort' : 'Strong')) return Color(0xFF22C55E);
+    if (strengthText == 'strength_weak'.tr()) return Color(0xFFF87878);
+    if (strengthText == 'strength_medium'.tr()) return Color(0xFFEAB308);
+    if (strengthText == 'strength_strong'.tr()) return Color(0xFF22C55E);
     return Color(0xFFEAB308);
   }
 
@@ -106,12 +107,14 @@ class _CreateNewPasswordState extends State<CreateNewPassword> {
 
   @override
   Widget build(BuildContext context) {
+    final isFrench = context.locale.languageCode == 'fr';
+
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
         elevation: 0,
         scrolledUnderElevation: 0,
-        backgroundColor: Colors.transparent,
+        backgroundColor: Colors.white,
 
         leadingWidth: 120,
         leading: Padding(
@@ -120,7 +123,7 @@ class _CreateNewPasswordState extends State<CreateNewPassword> {
             onPressed: () => Navigator.pop(context),
             icon: Icon(Icons.arrow_back, color: Colors.black, size: 14,),
             label: Text(
-              _isFrench ? 'Retour' : 'Back',
+              'back_btn'.tr(),
               style: TextStyle(
                   color: Colors.black,
                   fontFamily: 'Roboto',
@@ -136,9 +139,7 @@ class _CreateNewPasswordState extends State<CreateNewPassword> {
             padding: const EdgeInsets.only(right: 14),
             child: ElevatedButton(
               onPressed: (){
-                setState(() {
-                  _isFrench = !_isFrench;
-                });
+                context.setLocale(isFrench ? const Locale('en') : const Locale('fr'));
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: Color(0xFF3F4FE2),
@@ -148,7 +149,8 @@ class _CreateNewPasswordState extends State<CreateNewPassword> {
                 ),
               ),
               child: Text(
-                _isFrench ? "FR" : "EN",
+                context.locale.languageCode.toUpperCase(),
+
                 style: TextStyle(
                     color: Color(0xFFFFF8F8),
                     fontSize: 14,
@@ -167,7 +169,7 @@ class _CreateNewPasswordState extends State<CreateNewPassword> {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color(0xFFFFF8F8),
+              Color(0xFFFFFFFF),
               Color(0xFFFFFFFF),
             ],
           ),
@@ -208,10 +210,10 @@ class _CreateNewPasswordState extends State<CreateNewPassword> {
                             ),
                             SizedBox(height: 12),
 
-                            /// Create Account Title
+                            /// New Password Title
                             Text(
                               textAlign: TextAlign.center,
-                              _isFrench? 'Créer un Nouveau Mot de Passe' : 'Create New Password',
+                              'newpwd_title'.tr(),
                               style: TextStyle(
                                 fontFamily: 'Roboto',
                                 fontSize: 20,
@@ -219,18 +221,14 @@ class _CreateNewPasswordState extends State<CreateNewPassword> {
                               ),
                             ),
 
-                            Container(
-                              height: 36,
-                              width: 185,
-                              child: Text(
-                                textAlign: TextAlign.center,
-                                _isFrench? 'Choisissez un mot de passe fort pour sécuriser votre compte' : 'Choose a Strong Password to secure your account',
-                                style: TextStyle(
-                                  color: Color(0xFF4B5563),
-                                  fontFamily: 'Roboto',
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.normal,
-                                ),
+                            Text(
+                              textAlign: TextAlign.center,
+                              'newpwd_subtitle'.tr(),
+                              style: TextStyle(
+                                color: Color(0xFF4B5563),
+                                fontFamily: 'Roboto',
+                                fontSize: 14,
+                                fontWeight: FontWeight.normal,
                               ),
                             ),
                             SizedBox(height: 18),
@@ -240,7 +238,7 @@ class _CreateNewPasswordState extends State<CreateNewPassword> {
                                 /// Password Field
                                 InputFields(
                                     controller: passwordController,
-                                    hintText: _isFrench? 'Mot de passe' : 'Password',
+                                    hintText: 'password_hintText'.tr(),
                                     isPassword: true,
                                     icon: Icons.lock_outline
                                 ),
@@ -253,7 +251,7 @@ class _CreateNewPasswordState extends State<CreateNewPassword> {
                                 /// Confirm Password Field
                                 InputFields(
                                     controller: confirmPasswordController,
-                                    hintText: _isFrench? 'Confirmer le mot de passe' : 'Confirm Password',
+                                    hintText: 'confirm_password_hintText'.tr(),
                                     isPassword: true,
                                     icon: Icons.lock_outline
                                 ),
@@ -261,7 +259,7 @@ class _CreateNewPasswordState extends State<CreateNewPassword> {
 
                                 /// Password Match Error
                                 if (!isPasswordsMatch && confirmPasswordController.text.isNotEmpty)
-                                  _buildRequirement(_isFrench? 'Les mots de passe ne correspondent pas' : 'Passwords do not match', false)
+                                  _buildRequirement('pwd_mismatch'.tr(), false)
 
                               ],
                             ),
@@ -282,7 +280,7 @@ class _CreateNewPasswordState extends State<CreateNewPassword> {
                                   ),
                                 ),
                                 child: Text(
-                                  _isFrench? 'Réinitialiser le mot de passe' : 'Reset Password',
+                                  'btn_reset_password'.tr(),
                                   style: TextStyle(
                                     color: Colors.white,
                                     fontSize: 13,
@@ -317,7 +315,7 @@ class _CreateNewPasswordState extends State<CreateNewPassword> {
           Row(
             children: [
               Text(
-                _isFrench? 'Force du mot de passe: ' : 'Password Strength: ',
+                'password_strength_label'.tr(),
                 style: TextStyle(
                   fontFamily: 'Roboto',
                   fontSize: 13,),
@@ -374,15 +372,15 @@ class _CreateNewPasswordState extends State<CreateNewPassword> {
   Widget _buildRequirementsColumn() {
     return Column(
       children: [
-        _buildRequirement(_isFrench? 'Au moins 8 caractères' : 'At least 8 characters', isPasswordEightCharacters),
+        _buildRequirement('req_len8'.tr(), isPasswordEightCharacters),
         SizedBox(height: 11),
-        _buildRequirement(_isFrench? 'Contient une lettre majuscule' : 'Contains uppercase letter', isPasswordHasUppercase),
+        _buildRequirement('req_upper'.tr(), isPasswordHasUppercase),
         SizedBox(height: 11),
-        _buildRequirement(_isFrench? 'Contient une lettre minuscule' : 'Contains lowercase letter', isPasswordHasLowercase),
+        _buildRequirement('req_lower'.tr(), isPasswordHasLowercase),
         SizedBox(height: 11),
-        _buildRequirement(_isFrench? 'Contient un chiffre' : 'Contains number', isPasswordHasNumber),
+        _buildRequirement('req_number'.tr(), isPasswordHasNumber),
         SizedBox(height: 11),
-        _buildRequirement(_isFrench? 'Contient un caractère spécial' : 'Contain special character', isPasswordHasSpecialCharacters),
+        _buildRequirement('req_special'.tr(), isPasswordHasSpecialCharacters),
       ],
     );
   }
