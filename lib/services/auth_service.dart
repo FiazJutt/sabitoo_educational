@@ -1,3 +1,5 @@
+// import 'package:email_auth/email_auth.dart';
+// import 'package:email_otp/email_otp.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
 
@@ -5,7 +7,25 @@ import 'package:firebase_database/firebase_database.dart';
 class AuthService{
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final DatabaseReference _databaseRef = FirebaseDatabase.instance.ref('UsersData');
+  // Store the last reset email
+  static String? _lastResetEmail;
 
+  // // Email Auth instance
+  // late EmailAuth emailAuth;
+  // static String? _lastGeneratedOtp; // store email OTP temporarily
+  // static String? _verificationId;   // store phone verification ID temporarily
+  //
+  // /// Initialize EmailAuth
+  // void initializeEmailAuth() {
+  //   emailAuth = EmailAuth(
+  //     sessionName: "Sabitoo Password Reset",
+  //   );
+  // }
+  //
+  // /// Constructor
+  // AuthService() {
+  //   initializeEmailAuth();
+  // }
 
   /// Get User Information like name, profile pic and email etc.
   final userInfo = FirebaseAuth.instance.currentUser;
@@ -24,6 +44,10 @@ class AuthService{
         email: email,
         password: password,
       );
+
+      // Check if there's a pending password reset for this email
+      await _checkAndUpdatePasswordReset(email, password);
+
       return userCredential;
     } catch (e) {
       _handleAuthException(e);
@@ -54,7 +78,8 @@ class AuthService{
       if (userCredential.user != null) {
         await _databaseRef
             .child('UserAuthData')
-            .child(userCredential.user!.uid)
+            // .child(userCredential.user!.uid)
+            .child(email.replaceAll('.', '_'))
             .set({
           'name': name,
           'email': email,
@@ -66,6 +91,8 @@ class AuthService{
           'generateduid': DateTime.now().microsecondsSinceEpoch,
         });
       }
+
+      signOut();
 
       return userCredential;
     } catch (e) {
@@ -95,30 +122,131 @@ class AuthService{
         );
       }
       await _auth.sendPasswordResetEmail(email: email.trim());
+
+      // Store reset request in RTDB with timestamp
+      await _databaseRef
+          .child('PendingPasswordResets')
+          .child(email.replaceAll('.', '_')) // Firebase keys can't contain '.'
+          .set({
+        'email': email.trim(),
+        'requestedAt': ServerValue.timestamp,
+      });
+
     } on FirebaseAuthException catch (e) {
       throw _handleAuthException(e);
     }
   }
 
-  /// Delete Account
-  Future<void> deleteAccount() async {
+  /// Update password in RTDB
+  Future<void> _updatePasswordInRTDB(String email, String newPassword) async {
     try {
-      if (userInfo == null) {
-        throw FirebaseAuthException(
-          code: 'no-user',
-          message: 'No user is currently signed in.',
-        );
-      }
-
-      // Delete user data from Realtime Database
-      // await _databaseRef.child('UserAuthData').child(userInfo!.uid).remove();
-
-      // Delete the user account
-      await userInfo?.delete();
-    } on FirebaseAuthException catch (e) {
-      throw _handleAuthException(e);
+      await _databaseRef
+          .child('UserAuthData')
+          .child(email.replaceAll('.', '_'))
+          .update({
+        'password': newPassword,
+        'passwordLastUpdated': ServerValue.timestamp,
+      });
+      print('Password updated in RTDB for: $email');
+    } catch (e) {
+      print('Error updating password in RTDB: $e');
     }
   }
+
+  /// Check for pending reset and update password
+  Future<void> _checkAndUpdatePasswordReset(String email, String password) async {
+    try {
+      String emailKey = email.replaceAll('.', '_');
+      DataSnapshot snapshot = await _databaseRef
+          .child('PendingPasswordResets')
+          .child(emailKey)
+          .get();
+
+      if (snapshot.exists) {
+        // There's a pending reset, update password in RTDB
+        await _updatePasswordInRTDB(email, password);
+
+        // Remove the pending reset request
+        await _databaseRef
+            .child('PendingPasswordResets')
+            .child(emailKey)
+            .remove();
+
+        print('Password updated after reset for: $email');
+      }
+    } catch (e) {
+      print('Error checking password reset: $e');
+    }
+  }
+
+  // /// Send OTP via Email
+  // Future<bool> sendOtp({
+  //   required String recoveryAddress,
+  //   required String code,
+  //   required bool isEmail,
+  // }) async {
+  //   try {
+  //     if (isEmail) {
+  //       var success = await EmailOTP.sendOTP(email: recoveryAddress);
+  //       if(success){
+  //         print("OTP Sent");
+  //       } else {
+  //         print("OTP Not Sent");
+  //       }
+  //       return true;
+  //     } else {
+  //       // Phone flow: Firebase handles SMS OTP
+  //       await _auth.verifyPhoneNumber(
+  //         phoneNumber: recoveryAddress,
+  //         verificationCompleted: (PhoneAuthCredential credential) async {
+  //           await _auth.signInWithCredential(credential);
+  //         },
+  //         verificationFailed: (FirebaseAuthException e) {
+  //           print("Phone verification failed: ${e.message}");
+  //         },
+  //         codeSent: (String verificationId, int? resendToken) {
+  //           _verificationId = verificationId; // save for later
+  //         },
+  //         codeAutoRetrievalTimeout: (String verificationId) {
+  //           _verificationId = verificationId;
+  //         },
+  //       );
+  //       return true;
+  //     }
+  //   } catch (e) {
+  //     print("Error sending verification code: $e");
+  //     return false;
+  //   }
+  // }
+  //
+  // /// reset password
+  // Future<void> resetPassword(String email, String newPassword) async {
+  //   try {
+  //     User? user = FirebaseAuth.instance.currentUser;
+  //
+  //     if (user != null) {
+  //       await user.updatePassword(newPassword);
+  //       // await admin.auth.updateuserpassword(user.uid, newPassword);
+  //       await user.reload();
+  //       print("Password updated successfully ");
+  //
+  //       await _databaseRef
+  //           .child('UserAuthData')
+  //           // .child(userInfo!.uid).update({
+  //       .child(email).update({
+  //         "password": newPassword,
+  //         "updatedAt": DateTime.now().toIso8601String(),
+  //       });
+  //
+  //       print("Password updated in Realtime DB ");
+  //     } else {
+  //       print("No user is signed in ");
+  //     }
+  //   } catch (e) {
+  //     print("Error updating password: $e");
+  //   }
+  // }
+  //
 
   /// Handle Firebase Auth Exceptions
   FirebaseAuthException _handleAuthException(dynamic e) {

@@ -49,8 +49,10 @@ class _InputFieldsState extends State<InputFields> {
 
 
         // Conditionally set keyboardType and inputFormatters
-        keyboardType: widget.isNumeric ? TextInputType.number : TextInputType.text,
-        inputFormatters: widget.isNumeric? [FilteringTextInputFormatter.digitsOnly]: null,
+        keyboardType: widget.isNumeric ? TextInputType.phone : TextInputType.text,
+        // inputFormatters: widget.isNumeric? [FilteringTextInputFormatter.digitsOnly]: null,
+        // keyboardType: widget.isNumeric || widget.isPhoneNumber ? TextInputType.phone : TextInputType.text,
+        // inputFormatters: widget.isNumeric && !widget.isPhoneNumber? [FilteringTextInputFormatter.digitsOnly]: null,
 
 
         decoration: InputDecoration(

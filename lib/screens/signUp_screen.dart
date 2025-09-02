@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:sabitoo/Utills/showToast.dart';
 import '../Widgets/Auth/input_Fields.dart';
 import '../services/auth_service.dart';
 import '/screens/login_screen.dart';
@@ -38,6 +39,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
   /// Function to handle user sign-in
   Future<void> signUserUp() async {
     if (userNameController.text.isEmpty || emailController.text.isEmpty || passwordController.text.isEmpty || phoneNumberController.text.isEmpty || _selectedRole == null || _selectedSchool == null) {
+      showToast(context, "Please fill all fields",);
       return;
     }
 
@@ -63,7 +65,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
       }
     } on FirebaseAuthException catch (e) {
       // Handle Firebase Auth exceptions
-      print(e);
+      showToast(context, e.message ?? "An error occurred", type: 'error');
+      // print(e);
     } finally {
       if (mounted) {
         setState(() {

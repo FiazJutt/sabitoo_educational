@@ -2,7 +2,8 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:sabitoo/Widgets/Auth/input_Fields.dart';
 import 'package:sabitoo/screens/code_screen.dart';
-
+import 'package:sabitoo/screens/login_screen.dart';
+import 'package:sabitoo/services/auth_service.dart';
 import '../Utills/auth_functions.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
@@ -16,6 +17,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   /// Text Field Controller
   final TextEditingController emailController = TextEditingController();
   final TextEditingController phoneNumberController = TextEditingController();
+  AuthService _authService = AuthService();
 
   /// Toggle State
   bool _isEmailSelected = true; // Default to Email
@@ -24,29 +26,36 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   /// Loading State
   bool _isLoading = false;
 
-  /// Function to send code
-  Future<void> _sendCode() async {
-    final enteredEmail = emailController.text;
-    final enteredPhoneNumber = phoneNumberController.text;
-    var recoveryAddress = _isEmailSelected ? enteredEmail : enteredPhoneNumber;
-
-    setState(() {
-      _isLoading = true;
-    });
-
-    bool success = await AuthFunctions.sendVerificationCode(
-      recoveryAddress: recoveryAddress,
-      isEmail: _isEmailSelected,
-    );
-
-    if (success && mounted) {
-      Navigator.push(
-          context, MaterialPageRoute(builder: (context) => CodeScreen(email: recoveryAddress, isEmail: _isEmailSelected)));
-    }
-    setState(() {
-      _isLoading = false;
-    });
-  }
+  // /// Function to send code
+  // Future<void> _sendCode() async {
+  //   final enteredEmail = emailController.text;
+  //   final enteredPhoneNumber = phoneNumberController.text;
+  //   var recoveryAddress = _isEmailSelected ? enteredEmail : enteredPhoneNumber;
+  //
+  //   setState(() {
+  //     _isLoading = true;
+  //   });
+  //
+  //   bool success = await AuthFunctions.sendVerificationCode(
+  //     recoveryAddress: recoveryAddress,
+  //     isEmail: _isEmailSelected,
+  //   );
+  //
+  //   if (success && mounted) {
+  //     Navigator.push(
+  //         context, MaterialPageRoute(builder: (context) => CodeScreen(email: recoveryAddress, isEmail: _isEmailSelected)));
+  //   }
+  //
+  //   // await _authService.resetPasswordvialink(recoveryAddress);
+  //   // if(mounted){
+  //   //   Navigator.push(
+  //   //       context, MaterialPageRoute(builder: (context) => LoginScreen()));
+  //   // }
+  //
+  //   setState(() {
+  //     _isLoading = false;
+  //   });
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -177,27 +186,27 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                             ),
                             SizedBox(height: 16,),
 
-                            /// Email or Phone Toggle
-                            Container(
-                              height: 39,
-                              width: 249,
-                              decoration: BoxDecoration(
-                                color: Color(0xFFEDEDED),
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.all(5.0),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                                  children: [
-                                    Expanded(child: _buildToggleOption('Email')),
-                                    Expanded(child: _buildToggleOption('Phone')),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            SizedBox(height: 30,),
+                            // /// Email or Phone Toggle
+                            // Container(
+                            //   height: 39,
+                            //   width: 249,
+                            //   decoration: BoxDecoration(
+                            //     color: Color(0xFFEDEDED),
+                            //     borderRadius: BorderRadius.circular(6),
+                            //   ),
+                            //   child: Padding(
+                            //     padding: const EdgeInsets.all(5.0),
+                            //     child: Row(
+                            //       mainAxisSize: MainAxisSize.min,
+                            //       mainAxisAlignment: MainAxisAlignment.spaceAround,
+                            //       children: [
+                            //         Expanded(child: _buildToggleOption('Email')),
+                            //         Expanded(child: _buildToggleOption('Phone')),
+                            //       ],
+                            //     ),
+                            //   ),
+                            // ),
+                            // SizedBox(height: 30,),
 
                             /// Email or Phone Field as per toggle selection
                             _isEmailSelected
@@ -207,7 +216,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
                             /// SignUp Button
                             ElevatedButton(
-                              onPressed: _sendCode,
+                              // onPressed: _sendCode,
+                              onPressed: () async {
+                                await _authService.resetPassword(emailController.text.trim());
+                                if(mounted){
+                                  Navigator.push(
+                                      context, MaterialPageRoute(builder: (context) => LoginScreen()));
+                                }
+                              },
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: _isLoading ? Color(0x802563EB): Color(0xFF2563EB),
                                 shape: RoundedRectangleBorder(
@@ -274,58 +290,58 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     );
   }
 
-  Widget _buildToggleOption(String mode) {
-    bool isSelected = (mode == 'Email' && _isEmailSelected) || (mode == 'Phone' && !_isEmailSelected);
-    // Get the display text based on language
-    String displayText;
-    if (mode == 'Email') {
-      displayText = "email_toggle".tr();
-    } else {
-      displayText = "phone_toggle".tr();
-    }
-
-    return GestureDetector(
-      onTap: () {
-        setState(() {
-          _isEmailSelected = mode == 'Email'; // Set the content type when tapped
-        });
-      },
-      child: Container(
-        height: 29,
-        decoration: BoxDecoration(
-          color: isSelected
-              ? Color(0xFFFFFFFF)
-              : Colors.transparent, // Use transparent for non-selected
-          borderRadius: BorderRadius.circular(5),
-        ),
-        child: Center(
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                mode == 'Email' ? Icons.email_outlined : Icons.phone_outlined,
-                size: 16,
-                color: isSelected
-                    ? Color(0xFF7263EB)
-                    : Color(0xFF4B5563),
-              ),
-              SizedBox(width: 5),
-              Text(
-                displayText,
-                style: TextStyle(
-                  color: isSelected
-                      ? Color(0xFF7263EB)
-                      : Color(0xFF4B5563),
-                  fontSize: 12,
-                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  // Widget _buildToggleOption(String mode) {
+  //   bool isSelected = (mode == 'Email' && _isEmailSelected) || (mode == 'Phone' && !_isEmailSelected);
+  //   // Get the display text based on language
+  //   String displayText;
+  //   if (mode == 'Email') {
+  //     displayText = "email_toggle".tr();
+  //   } else {
+  //     displayText = "phone_toggle".tr();
+  //   }
+  //
+  //   return GestureDetector(
+  //     onTap: () {
+  //       setState(() {
+  //         _isEmailSelected = mode == 'Email'; // Set the content type when tapped
+  //       });
+  //     },
+  //     child: Container(
+  //       height: 29,
+  //       decoration: BoxDecoration(
+  //         color: isSelected
+  //             ? Color(0xFFFFFFFF)
+  //             : Colors.transparent, // Use transparent for non-selected
+  //         borderRadius: BorderRadius.circular(5),
+  //       ),
+  //       child: Center(
+  //         child: Row(
+  //           mainAxisAlignment: MainAxisAlignment.center,
+  //           children: [
+  //             Icon(
+  //               mode == 'Email' ? Icons.email_outlined : Icons.phone_outlined,
+  //               size: 16,
+  //               color: isSelected
+  //                   ? Color(0xFF7263EB)
+  //                   : Color(0xFF4B5563),
+  //             ),
+  //             SizedBox(width: 5),
+  //             Text(
+  //               displayText,
+  //               style: TextStyle(
+  //                 color: isSelected
+  //                     ? Color(0xFF7263EB)
+  //                     : Color(0xFF4B5563),
+  //                 fontSize: 12,
+  //                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+  //               ),
+  //             ),
+  //           ],
+  //         ),
+  //       ),
+  //     ),
+  //   );
+  // }
 }
 
 

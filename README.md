@@ -67,7 +67,7 @@ If you already have Flutter installed, ensure your `flutter --version` reports a
 - Specify a platform/device:
   ```bash
   # Android
-  flutter run -d android
+  flutter run -d 
 
   # iOS (on macOS with a configured simulator or device)
   flutter run -d ios
