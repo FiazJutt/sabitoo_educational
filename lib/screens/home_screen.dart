@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:sabitoo/screens/login_screen.dart';
 
 import '../services/auth_service.dart';
 
@@ -15,6 +16,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void signUserOut(){
     _authService.signOut();
+    if(mounted){
+      Navigator.pushReplacement(context, MaterialPageRoute(builder: (context)=> LoginScreen()));
+    }
   }
 
   @override

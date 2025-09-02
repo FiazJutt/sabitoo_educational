@@ -1,3 +1,4 @@
+import 'package:email_otp/email_otp.dart';
 import 'package:flutter/material.dart';
 import 'package:sabitoo/firebase_options.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -8,6 +9,15 @@ void main() async{
   /// initialize the Easy Localization Package for Translation
   WidgetsFlutterBinding.ensureInitialized();
   await EasyLocalization.ensureInitialized();
+
+  EmailOTP.config(
+    appName: 'Sabitoo',
+    otpType: OTPType.numeric,
+    expiry : 300000,
+    emailTheme: EmailTheme.v6,
+    appEmail: 'sendermail@gmail.com',
+    otpLength: 6,
+  );
 
   /// initialize Firabase
   WidgetsFlutterBinding.ensureInitialized();
