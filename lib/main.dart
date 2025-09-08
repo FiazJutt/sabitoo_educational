@@ -10,17 +10,17 @@ void main() async{
   WidgetsFlutterBinding.ensureInitialized();
   await EasyLocalization.ensureInitialized();
 
-  EmailOTP.config(
-    appName: 'Sabitoo',
-    otpType: OTPType.numeric,
-    expiry : 300000,
-    emailTheme: EmailTheme.v6,
-    appEmail: 'sendermail@gmail.com',
-    otpLength: 6,
-  );
+  // EmailOTP.config(
+  //   appName: 'Sabitoo',
+  //   otpType: OTPType.numeric,
+  //   expiry : 300000,
+  //   emailTheme: EmailTheme.v6,
+  //   appEmail: 'sendermail@gmail.com',
+  //   otpLength: 6,
+  // );
 
   /// initialize Firabase
-  WidgetsFlutterBinding.ensureInitialized();
+  // WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
