@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:sabitoo/screens/login_screen.dart';
 import 'package:sabitoo/screens/signUp_screen.dart';
+import 'package:sabitoo/Widgets/primary_button.dart';
 
 class LoginOrSignupScreen extends StatefulWidget {
   const LoginOrSignupScreen({super.key});
@@ -31,10 +32,12 @@ class _LoginOrSignupScreenState extends State<LoginOrSignupScreen> {
             padding: const EdgeInsets.only(right: 14),
             child: ElevatedButton(
               onPressed: () {
-                context.setLocale(isFrench ? const Locale('en') : const Locale('fr'));
+                context.setLocale(
+                  isFrench ? const Locale('en') : const Locale('fr'),
+                );
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: Color(0xFF3F4FE2),
+                backgroundColor: Color(0xFF2563EE),
                 minimumSize: Size(51, 32),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.all(Radius.circular(10)),
@@ -122,7 +125,8 @@ class _LoginOrSignupScreenState extends State<LoginOrSignupScreen> {
                           SizedBox(height: 39),
 
                           /// SignUp Button
-                          ElevatedButton(
+                          PrimaryButton(
+                            text: "btn_signup".tr(),
                             onPressed: () {
                               Navigator.push(
                                 context,
@@ -131,22 +135,8 @@ class _LoginOrSignupScreenState extends State<LoginOrSignupScreen> {
                                 ),
                               );
                             },
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF2563EB),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              minimumSize: Size(250, 45),
-                            ),
-                            child: Text(
-                              "btn_signup".tr(),
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 13,
-                                fontFamily: 'Roboto',
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
+                            width: 250,
+                            height: 45,
                           ),
                           SizedBox(height: 15),
 

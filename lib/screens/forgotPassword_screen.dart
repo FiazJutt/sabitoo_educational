@@ -1,10 +1,11 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:sabitoo/Widgets/Auth/input_Fields.dart';
-import 'package:sabitoo/screens/code_screen.dart';
+// import 'package:sabitoo/screens/code_screen.dart';
 import 'package:sabitoo/screens/login_screen.dart';
 import 'package:sabitoo/services/auth_service.dart';
-import '../Utills/auth_functions.dart';
+import 'package:sabitoo/Widgets/primary_button.dart';
+// import '../Utills/auth_functions.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -21,7 +22,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
   /// Toggle State
   bool _isEmailSelected = true; // Default to Email
-
 
   /// Loading State
   bool _isLoading = false;
@@ -73,15 +73,15 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           padding: const EdgeInsets.only(left: 8.0),
           child: TextButton.icon(
             onPressed: () => Navigator.pop(context),
-            icon: Icon(Icons.arrow_back, color: Colors.black, size: 14,),
+            icon: Icon(Icons.arrow_back, color: Colors.black, size: 14),
             label: Text(
               'back_btn'.tr(),
-                style: TextStyle(
-                    color: Colors.black,
-                    fontFamily: 'Roboto',
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600
-                ),
+              style: TextStyle(
+                color: Colors.black,
+                fontFamily: 'Roboto',
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ),
@@ -90,11 +90,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           Padding(
             padding: const EdgeInsets.only(right: 14),
             child: ElevatedButton(
-              onPressed: (){
-                context.setLocale(isFrench ? const Locale('en') : const Locale('fr'));
+              onPressed: () {
+                context.setLocale(
+                  isFrench ? const Locale('en') : const Locale('fr'),
+                );
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: Color(0xFF3F4FE2),
+                backgroundColor: Color(0xFF2563EE),
                 minimumSize: Size(51, 32),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.all(Radius.circular(10)),
@@ -104,10 +106,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 context.locale.languageCode.toUpperCase(),
 
                 style: TextStyle(
-                    color: Color(0xFFFFF8F8),
-                    fontSize: 14,
-                    fontFamily: 'Roboto',
-                    fontWeight: FontWeight.w600
+                  color: Color(0xFFFFF8F8),
+                  fontSize: 14,
+                  fontFamily: 'Roboto',
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
@@ -117,171 +119,146 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
       body: Container(
         decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Color(0xFFFFFFFF),
-                Color(0xFFFFFFFF),
-              ],
-            )
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFFFFFFFF), Color(0xFFFFFFFF)],
+          ),
         ),
 
         child: Center(
           child: SafeArea(
             child: SingleChildScrollView(
               child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Container(
-                      width: 299,
-                      decoration: BoxDecoration(
-                        color: Color(0xFFFFF8F8),
-                        border: Border.all(
-                          color: Color(0xFFD1D5DB),
-                          width: 1,
-                          strokeAlign: BorderSide.strokeAlignInside,
-                        ),
-                        borderRadius: BorderRadius.circular(10),
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    width: 299,
+                    decoration: BoxDecoration(
+                      color: Color(0xFFFFF8F8),
+                      border: Border.all(
+                        color: Color(0xFFD1D5DB),
+                        width: 1,
+                        strokeAlign: BorderSide.strokeAlignInside,
                       ),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
 
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 24.0),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            SizedBox(height: 19),
-                            CircleAvatar(
-                              radius: 48,
-                              backgroundColor: Color(0xFF2563EB),
-                              // child: Image.asset('assets/icons/ic_mail.png'),
-                              child: Icon(
-                                Icons.email_outlined,
-                                size: 51,
-                                color: Color(0xFFFFFFFF),
-                              ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          SizedBox(height: 19),
+                          CircleAvatar(
+                            radius: 48,
+                            backgroundColor: Color(0xFF2563EB),
+                            // child: Image.asset('assets/icons/ic_mail.png'),
+                            child: Icon(
+                              Icons.email_outlined,
+                              size: 51,
+                              color: Color(0xFFFFFFFF),
                             ),
-                            SizedBox(height: 11),
+                          ),
+                          SizedBox(height: 11),
 
-                            Text(
-                              "forgot_title".tr(),
-                              style: TextStyle(
-                                color: Color(0xFF000000),
-                                fontFamily: 'Roboto',
-                                fontSize: 20,
-                                fontWeight: FontWeight.w400,
-                              ),
+                          Text(
+                            "forgot_title".tr(),
+                            style: TextStyle(
+                              color: Color(0xFF000000),
+                              fontFamily: 'Roboto',
+                              fontSize: 20,
+                              fontWeight: FontWeight.w400,
                             ),
+                          ),
 
-                            Text(
-                                "forgot_subtitle".tr(),
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                color: Color(0xFF4B5563),
-                                fontFamily: 'Roboto',
-                                fontSize: 13,
-                                fontWeight: FontWeight.normal,
-                              ),
+                          Text(
+                            "forgot_subtitle".tr(),
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: Color(0xFF4B5563),
+                              fontFamily: 'Roboto',
+                              fontSize: 13,
+                              fontWeight: FontWeight.normal,
                             ),
-                            SizedBox(height: 16,),
+                          ),
+                          SizedBox(height: 16),
 
-                            // /// Email or Phone Toggle
-                            // Container(
-                            //   height: 39,
-                            //   width: 249,
-                            //   decoration: BoxDecoration(
-                            //     color: Color(0xFFEDEDED),
-                            //     borderRadius: BorderRadius.circular(6),
-                            //   ),
-                            //   child: Padding(
-                            //     padding: const EdgeInsets.all(5.0),
-                            //     child: Row(
-                            //       mainAxisSize: MainAxisSize.min,
-                            //       mainAxisAlignment: MainAxisAlignment.spaceAround,
-                            //       children: [
-                            //         Expanded(child: _buildToggleOption('Email')),
-                            //         Expanded(child: _buildToggleOption('Phone')),
-                            //       ],
-                            //     ),
-                            //   ),
-                            // ),
-                            // SizedBox(height: 30,),
+                          // /// Email or Phone Toggle
+                          // Container(
+                          //   height: 39,
+                          //   width: 249,
+                          //   decoration: BoxDecoration(
+                          //     color: Color(0xFFEDEDED),
+                          //     borderRadius: BorderRadius.circular(6),
+                          //   ),
+                          //   child: Padding(
+                          //     padding: const EdgeInsets.all(5.0),
+                          //     child: Row(
+                          //       mainAxisSize: MainAxisSize.min,
+                          //       mainAxisAlignment: MainAxisAlignment.spaceAround,
+                          //       children: [
+                          //         Expanded(child: _buildToggleOption('Email')),
+                          //         Expanded(child: _buildToggleOption('Phone')),
+                          //       ],
+                          //     ),
+                          //   ),
+                          // ),
+                          // SizedBox(height: 30,),
 
-                            /// Email or Phone Field as per toggle selection
-                            _isEmailSelected
-                                ? InputFields(controller: emailController, icon: Icons.email_outlined, hintText: "email_placeholder".tr())
-                                : InputFields(controller: phoneNumberController, icon: Icons.phone_outlined, isNumeric: true, hintText: "phone_placeholder".tr()),
-                            SizedBox(height: 30),
-
-                            /// SignUp Button
-                            ElevatedButton(
-                              // onPressed: _sendCode,
-                              onPressed: () async {
-                                await _authService.resetPassword(emailController.text.trim());
-                                if(mounted){
-                                  Navigator.push(
-                                      context, MaterialPageRoute(builder: (context) => LoginScreen()));
-                                }
-                              },
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: _isLoading ? Color(0x802563EB): Color(0xFF2563EB),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                minimumSize: const Size(227, 45),
-                              ),
-                              child: _isLoading
-                                ? Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const SizedBox(
-                                      width: 13,
-                                      height: 13,
-                                     child: CircularProgressIndicator(
-                                        color: Colors.white,
-                                        strokeWidth: 2,
-                                     ),
-                                    ),
-                                    const SizedBox(width: 10),
-                                    Text(
-                                      "sending".tr(),
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 13,
-                                        fontFamily: 'Roboto',
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ],
+                          /// Email or Phone Field as per toggle selection
+                          _isEmailSelected
+                              ? InputFields(
+                                  controller: emailController,
+                                  icon: Icons.email_outlined,
+                                  hintText: "email_placeholder".tr(),
                                 )
-                              : Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    'btn_continue'.tr(),
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 13,
-                                      fontFamily: 'Roboto',
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8), // Adjust spacing as needed
-                                  const Icon(
+                              : InputFields(
+                                  controller: phoneNumberController,
+                                  icon: Icons.phone_outlined,
+                                  isNumeric: true,
+                                  hintText: "phone_placeholder".tr(),
+                                ),
+                          SizedBox(height: 30),
+
+                          /// Continue Button
+                          PrimaryButton(
+                            text: _isLoading
+                                ? 'sending'.tr()
+                                : 'btn_continue'.tr(),
+                            onPressed: _isLoading
+                                ? null
+                                : () async {
+                                    await _authService.resetPassword(
+                                      emailController.text.trim(),
+                                    );
+                                    if (mounted) {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) => LoginScreen(),
+                                        ),
+                                      );
+                                    }
+                                  },
+                            width: 227,
+                            height: 45,
+                            isLoading: _isLoading,
+                            trailingIcon: _isLoading
+                                ? null
+                                : const Icon(
                                     Icons.arrow_forward,
                                     color: Colors.white,
-                                    size: 16, // Adjust size as needed
+                                    size: 16,
                                   ),
-                                ],
-                              ),
-                            ),
-                            SizedBox(height: 69,),
-                          ]
-                        ),
+                          ),
+                          SizedBox(height: 69),
+                        ],
                       ),
                     ),
-                  ]
+                  ),
+                ],
               ),
             ),
           ),
@@ -343,9 +320,3 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   //   );
   // }
 }
-
-
-
-
-
-

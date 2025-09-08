@@ -5,6 +5,7 @@ import 'package:sabitoo/Utills/showToast.dart';
 import '../Widgets/Auth/input_Fields.dart';
 import '../services/auth_service.dart';
 import '/screens/login_screen.dart';
+import 'package:sabitoo/Widgets/primary_button.dart';
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
@@ -25,7 +26,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
   String? _selectedRole;
   String? _selectedSchool;
 
-
   bool isLoading = false;
 
   List<String> get _schools => [
@@ -38,8 +38,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
   /// Function to handle user sign-in
   Future<void> signUserUp() async {
-    if (userNameController.text.isEmpty || emailController.text.isEmpty || passwordController.text.isEmpty || phoneNumberController.text.isEmpty || _selectedRole == null || _selectedSchool == null) {
-      showToast(context, "Please fill all fields",);
+    if (userNameController.text.isEmpty ||
+        emailController.text.isEmpty ||
+        passwordController.text.isEmpty ||
+        phoneNumberController.text.isEmpty ||
+        _selectedRole == null ||
+        _selectedSchool == null) {
+      showToast(context, "Please fill all fields");
       return;
     }
 
@@ -60,7 +65,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
       if (mounted) {
         Navigator.of(context).pushAndRemoveUntil(
           MaterialPageRoute(builder: (context) => LoginScreen()),
-              (route) => false,
+          (route) => false,
         );
       }
     } on FirebaseAuthException catch (e) {
@@ -85,6 +90,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
         automaticallyImplyLeading: false,
         elevation: 0,
         scrolledUnderElevation: 0,
+
         // backgroundColor: Colors.transparent,
 
         actions: [
@@ -102,7 +108,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 });
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: Color(0xFF3F4FE2),
+                backgroundColor: Color(0xFF2563EE),
                 minimumSize: Size(51, 32),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.all(Radius.circular(10)),
@@ -127,183 +133,171 @@ class _SignUpScreenState extends State<SignUpScreen> {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFFFFF8F8),
-              Color(0xFFFFFFFF),
-            ],
+            colors: [Color(0xFFFFF8F8), Color(0xFFFFFFFF)],
           ),
         ),
         child: Center(
           child: SafeArea(
             child: SingleChildScrollView(
               child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    /// Main Form
-                    Container(
-                      width: 299,
-                      decoration: BoxDecoration(
-                        color: Color(0xFFFFF8F8),
-                        border: Border.all(
-                          color: Color(0xFFD1D5DB),
-                          width: 1,
-                          strokeAlign: BorderSide.strokeAlignInside,
-                        ),
-                        borderRadius: BorderRadius.circular(10),
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  /// Main Form
+                  Container(
+                    width: 299,
+                    decoration: BoxDecoration(
+                      color: Color(0xFFFFF8F8),
+                      border: Border.all(
+                        color: Color(0xFFD1D5DB),
+                        width: 1,
+                        strokeAlign: BorderSide.strokeAlignInside,
                       ),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
 
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 25.0),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            SizedBox(height: 32),
-                            /// Create Account Title
-                            Text(
-                              "create_account".tr(),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 25.0),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          SizedBox(height: 32),
+
+                          /// Create Account Title
+                          Text(
+                            "create_account".tr(),
+                            style: TextStyle(
+                              fontFamily: 'Roboto',
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          SizedBox(height: 25),
+
+                          /// Text Fields
+                          InputFields(
+                            controller: userNameController,
+                            hintText: "username_hintText".tr(),
+                          ),
+                          SizedBox(height: 18),
+                          InputFields(
+                            controller: emailController,
+                            hintText: "email_hintText".tr(),
+                          ),
+                          SizedBox(height: 18),
+                          InputFields(
+                            controller: passwordController,
+                            hintText: "password_hintText".tr(),
+                            isPassword: true,
+                          ),
+                          SizedBox(height: 18),
+                          InputFields(
+                            controller: phoneNumberController,
+                            hintText: "phone_number_hintText".tr(),
+                            isNumeric: true,
+                          ),
+                          SizedBox(height: 14),
+
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              "label_select_role".tr(),
+                              textAlign:
+                                  TextAlign.start, // Added textAlign property
                               style: TextStyle(
+                                fontSize: 13,
                                 fontFamily: 'Roboto',
-                                fontSize: 20,
-                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF4B5563),
+                                fontWeight: FontWeight.w500,
                               ),
                             ),
-                            SizedBox(height: 25),
+                          ),
+                          const SizedBox(height: 8),
+                          // Role chips
+                          Row(
+                            children: [
+                              _buildRoleChip("role_student".tr()),
+                              const SizedBox(width: 7),
+                              _buildRoleChip("role_teacher".tr()),
+                              const SizedBox(width: 7),
+                              _buildRoleChip("role_parent".tr()),
+                              const SizedBox(width: 7),
+                              _buildRoleChip("role_pta".tr()),
+                            ],
+                          ),
 
-                            /// Text Fields
-                            InputFields(controller: userNameController, hintText: "username_hintText".tr()),
-                            SizedBox(height: 18),
-                            InputFields(controller: emailController, hintText: "email_hintText".tr(),),
-                            SizedBox(height: 18),
-                            InputFields(controller: passwordController, hintText: "password_hintText".tr(), isPassword: true),
-                            SizedBox(height: 18),
-                            InputFields(controller: phoneNumberController, hintText: "phone_number_hintText".tr(), isNumeric: true,),
-                            SizedBox(height: 14),
+                          const SizedBox(height: 14),
 
-                              Align(
-                                alignment: Alignment.centerLeft,
+                          /// School selection dropdown
+                          _buildSchoolDropdown(),
+
+                          const SizedBox(height: 19),
+
+                          /// Create Account Button
+                          PrimaryButton(
+                            text: 'btn_create_account'.tr(),
+                            onPressed: signUserUp,
+                            width: 249,
+                            height: 39,
+                          ),
+
+                          const SizedBox(height: 12),
+
+                          /// Already have an account?
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                'already_have_account_q'.tr(),
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  color: Colors.black,
+                                ),
+                              ),
+
+                              /// Login link
+                              GestureDetector(
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) => const LoginScreen(),
+                                    ), // Navigate to LoginScreen
+                                  );
+                                },
                                 child: Text(
-                                  "label_select_role".tr(),
-                                  textAlign: TextAlign.start, // Added textAlign property
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontFamily: 'Roboto',
-                                    color: Color(0xFF4B5563),
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              // Role chips
-                              Row(
-                                children: [
-                                  _buildRoleChip("role_student".tr()),
-                                  const SizedBox(width: 7),
-                                  _buildRoleChip("role_teacher".tr()),
-                                  const SizedBox(width: 7),
-                                  _buildRoleChip("role_parent".tr()),
-                                  const SizedBox(width: 7),
-                                  _buildRoleChip("role_pta".tr()),
-                                ],
-                              ),
-
-                            const SizedBox(height: 14),
-
-                            /// School selection dropdown
-                            _buildSchoolDropdown(),
-
-                            const SizedBox(height: 19),
-
-                            /// Create Account Button
-                            Container(
-                              height: 39,
-                              width: 249, // Specify the width directly
-                              child: ElevatedButton(
-                                onPressed: signUserUp,
-                                    // () {
-                                //
-                                // },
-                                style: ElevatedButton.styleFrom(
-                                  minimumSize: Size(249, 39),
-                                  backgroundColor: const Color(0xFF2563EB),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                ),
-                                child: Text(
-                                  'btn_create_account'.tr(),
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 10,
-                                    fontFamily: 'Roboto',
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ),
-                            ),
-
-                            const SizedBox(height: 12),
-
-                            /// Already have an account?
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
-                                  'already_have_account_q'.tr(),
+                                  'login_link'.tr(),
                                   style: TextStyle(
                                     fontSize: 10,
-                                    color: Colors.black,
+                                    color: Color(0xFF2563EB),
                                   ),
                                 ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 13),
 
-                                /// Login link
-                                GestureDetector(
-                                  onTap: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(builder: (context) => const LoginScreen()), // Navigate to LoginScreen
-                                    );
-                                  },
-                                  child: Text(
-                                    'login_link'.tr(),
-                                    style: TextStyle(
-                                      fontSize: 10,
-                                      color: Color(0xFF2563EB),
-                                    ),
-                                  ),
+                          // Welcome message
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.arrow_back, size: 11,),
+                              const SizedBox(width: 4),
+                              Text(
+                                'welcome'.tr(),
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: Colors.black,
                                 ),
-                              ],
-                            ),
-                            const SizedBox(height: 13),
-
-                            // Welcome message
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Container(
-                                  width: 8,
-                                  height: 8,
-                                  decoration: const BoxDecoration(
-                                    color: Colors.black,
-                                    shape: BoxShape.circle,
-                                  ),
-                                ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  'welcome'.tr(),
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    color: Colors.black,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            SizedBox(height: 22,)
-                          ],
-                        ),
+                              ),
+                            ],
+                          ),
+                          SizedBox(height: 22),
+                        ],
                       ),
-                    )
-                  ]
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -319,10 +313,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(5),
-        border: Border.all(
-          color: const Color(0xFFD1D5DB),
-          width: 1,
-        ),
+        border: Border.all(color: const Color(0xFFD1D5DB), width: 1),
       ),
       child: DropdownButtonHideUnderline(
         child: Padding(
@@ -335,10 +326,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
               color: Colors.black,
               size: 18,
             ),
-            style: const TextStyle(
-              color: Colors.black,
-              fontSize: 12,
-            ),
+            style: const TextStyle(color: Colors.black, fontSize: 12),
             items: _schools.map((String schoolName) {
               return DropdownMenuItem<String>(
                 value: schoolName,
@@ -369,9 +357,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
         height: 23,
         padding: const EdgeInsets.symmetric(horizontal: 10),
         decoration: BoxDecoration(
-          color: isSelected
-              ? const Color(0xFF3F4FE2)
-              : const Color(0xFFF3F4F6),
+          color: isSelected ? const Color(0xFF3F4FE2) : const Color(0xFFF3F4F6),
           borderRadius: BorderRadius.circular(50),
         ),
         child: Center(

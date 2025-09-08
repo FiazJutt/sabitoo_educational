@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:sabitoo/Utills/showToast.dart';
 import 'package:sabitoo/Widgets/Auth/input_Fields.dart';
+import 'package:sabitoo/Widgets/primary_button.dart';
 import 'package:sabitoo/screens/forgotPassword_screen.dart';
 import 'package:sabitoo/screens/home_screen.dart';
 import 'package:sabitoo/screens/signUp_screen.dart';
@@ -28,7 +29,7 @@ class _LoginScreenState extends State<LoginScreen> {
   /// Function to handle user sign-in
   Future<void> signUserIn() async {
     if (emailController.text.isEmpty || passwordController.text.isEmpty) {
-      showToast(context, "Please fill all fields",);
+      showToast(context, "Please fill all fields");
       return;
     }
 
@@ -45,7 +46,7 @@ class _LoginScreenState extends State<LoginScreen> {
       if (mounted) {
         Navigator.of(context).pushAndRemoveUntil(
           MaterialPageRoute(builder: (context) => HomeScreen()),
-              (route) => false,
+          (route) => false,
         );
       }
     } on FirebaseAuthException catch (e) {
@@ -78,10 +79,12 @@ class _LoginScreenState extends State<LoginScreen> {
             padding: const EdgeInsets.only(right: 14),
             child: ElevatedButton(
               onPressed: () {
-                context.setLocale(isFrench ? const Locale('en') : const Locale('fr'));
+                context.setLocale(
+                  isFrench ? const Locale('en') : const Locale('fr'),
+                );
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: Color(0xFF3F4FE2),
+                backgroundColor: Color(0xFF2563EE),
                 minimumSize: Size(51, 32),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.all(Radius.circular(10)),
@@ -191,24 +194,11 @@ class _LoginScreenState extends State<LoginScreen> {
                           SizedBox(height: 18),
 
                           /// Login Button
-                          ElevatedButton(
+                          PrimaryButton(
+                            text: "btn_login".tr(),
                             onPressed: signUserIn,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF2563EB),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              minimumSize: Size(250, 45),
-                            ),
-                            child: Text(
-                              "btn_login".tr(),
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 13,
-                                fontFamily: 'Roboto',
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
+                            width: 250,
+                            height: 45,
                           ),
                           SizedBox(height: 15),
 
@@ -217,7 +207,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Text(
-                              "no_account_q".tr(),
+                                "no_account_q".tr(),
                                 style: TextStyle(
                                   fontSize: 10,
                                   color: Colors.black,
@@ -251,14 +241,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Container(
-                                width: 8,
-                                height: 8,
-                                decoration: const BoxDecoration(
-                                  color: Colors.black,
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
+                              Icon(Icons.arrow_back, size: 11),
                               const SizedBox(width: 4),
                               Text(
                                 "welcome".tr(),
