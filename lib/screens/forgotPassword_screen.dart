@@ -2,10 +2,12 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:sabitoo/Widgets/Auth/input_Fields.dart';
 // import 'package:sabitoo/screens/code_screen.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:sabitoo/screens/login_screen.dart';
 import 'package:sabitoo/services/auth_service.dart';
 import 'package:sabitoo/Widgets/primary_button.dart';
-// import '../Utills/auth_functions.dart';
+
+import '../Utills/showToast.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -21,41 +23,53 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   AuthService _authService = AuthService();
 
   /// Toggle State
-  bool _isEmailSelected = true; // Default to Email
+  // bool _isEmailSelected = true; // Default to Email
 
   /// Loading State
-  bool _isLoading = false;
+  bool isLoading = false;
 
-  // /// Function to send code
-  // Future<void> _sendCode() async {
-  //   final enteredEmail = emailController.text;
-  //   final enteredPhoneNumber = phoneNumberController.text;
-  //   var recoveryAddress = _isEmailSelected ? enteredEmail : enteredPhoneNumber;
-  //
-  //   setState(() {
-  //     _isLoading = true;
-  //   });
-  //
-  //   bool success = await AuthFunctions.sendVerificationCode(
-  //     recoveryAddress: recoveryAddress,
-  //     isEmail: _isEmailSelected,
-  //   );
-  //
-  //   if (success && mounted) {
-  //     Navigator.push(
-  //         context, MaterialPageRoute(builder: (context) => CodeScreen(email: recoveryAddress, isEmail: _isEmailSelected)));
-  //   }
-  //
-  //   // await _authService.resetPasswordvialink(recoveryAddress);
-  //   // if(mounted){
-  //   //   Navigator.push(
-  //   //       context, MaterialPageRoute(builder: (context) => LoginScreen()));
-  //   // }
-  //
-  //   setState(() {
-  //     _isLoading = false;
-  //   });
-  // }
+  /// Function to handle password reset
+  Future<void> resetPassword() async {
+    final locale = EasyLocalization.of(context)?.locale ?? Locale('en');
+    if (emailController.text.isEmpty) {
+      showToast(
+          context,
+          locale.languageCode == 'fr' ? "Veuillez entrer votre email" : "Please enter your email"
+      );
+      return;
+    }
+
+    setState(() {
+      isLoading = true;
+    });
+    try {
+      await _authService.resetPassword(
+        emailController.text.trim(),
+        context,
+      );
+
+      if (mounted) {
+        showToast(
+            context,
+            locale.languageCode == 'fr' ? "E-mail de réinitialisation du mot de passe envoyé. Veuillez vérifier votre boîte de réception." : "Password reset email sent. Please check your inbox."
+        );
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => LoginScreen()),
+        );
+      }
+    } on FirebaseAuthException catch (e) {
+      // Handle Firebase Auth exceptions
+      showToast(context, e.message ?? "An error occurred", type: 'error');
+      print(e);
+    } finally {
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -145,12 +159,12 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     ),
 
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                      padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 22),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          SizedBox(height: 19),
+                          // SizedBox(height: 19),
                           CircleAvatar(
                             radius: 48,
                             backgroundColor: Color(0xFF2563EB),
@@ -208,44 +222,31 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                           // SizedBox(height: 30,),
 
                           /// Email or Phone Field as per toggle selection
-                          _isEmailSelected
-                              ? InputFields(
-                                  controller: emailController,
-                                  icon: Icons.email_outlined,
-                                  hintText: "email_placeholder".tr(),
-                                )
-                              : InputFields(
-                                  controller: phoneNumberController,
-                                  icon: Icons.phone_outlined,
-                                  isNumeric: true,
-                                  hintText: "phone_placeholder".tr(),
-                                ),
+                          // _isEmailSelected
+                          //     ?
+                          InputFields(
+                                controller: emailController,
+                                icon: Icons.email_outlined,
+                                hintText: "email_placeholder".tr(),
+                              ),
+                              // : InputFields(
+                              //     controller: phoneNumberController,
+                              //     icon: Icons.phone_outlined,
+                              //     isNumeric: true,
+                              //     hintText: "phone_placeholder".tr(),
+                              //   ),
                           SizedBox(height: 30),
 
                           /// Continue Button
                           PrimaryButton(
-                            text: _isLoading
+                            text: isLoading
                                 ? 'sending'.tr()
                                 : 'btn_continue'.tr(),
-                            onPressed: _isLoading
-                                ? null
-                                : () async {
-                                    await _authService.resetPassword(
-                                      emailController.text.trim(),
-                                    );
-                                    if (mounted) {
-                                      Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (context) => LoginScreen(),
-                                        ),
-                                      );
-                                    }
-                                  },
+                            onPressed: isLoading ? null : resetPassword,
                             width: 227,
                             height: 45,
-                            isLoading: _isLoading,
-                            trailingIcon: _isLoading
+                            isLoading: isLoading,
+                            trailingIcon: isLoading
                                 ? null
                                 : const Icon(
                                     Icons.arrow_forward,
@@ -253,7 +254,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                                     size: 16,
                                   ),
                           ),
-                          SizedBox(height: 69),
+                          // SizedBox(height: 69),
                         ],
                       ),
                     ),

@@ -44,7 +44,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
         phoneNumberController.text.isEmpty ||
         _selectedRole == null ||
         _selectedSchool == null) {
-      showToast(context, "Please fill all fields");
+      showToast(
+          context,
+          context.locale.languageCode == 'fr' ? "Veuillez remplir tous les champs." : "Please fill in all fields.".tr());
       return;
     }
 
@@ -60,6 +62,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
         phoneNumberController.text,
         _selectedRole!,
         _selectedSchool!,
+        context,
       );
 
       if (mounted) {
@@ -69,9 +72,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
         );
       }
     } on FirebaseAuthException catch (e) {
-      // Handle Firebase Auth exceptions
-      showToast(context, e.message ?? "An error occurred", type: 'error');
-      // print(e);
+      showToast(context, e.message.toString(), type: 'error');
     } finally {
       if (mounted) {
         setState(() {
@@ -157,12 +158,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     ),
 
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 25.0),
+                      padding: const EdgeInsets.symmetric(horizontal: 25.0, vertical: 22),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          SizedBox(height: 32),
-
                           /// Create Account Title
                           Text(
                             "create_account".tr(),
@@ -236,9 +235,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           /// Create Account Button
                           PrimaryButton(
                             text: 'btn_create_account'.tr(),
-                            onPressed: signUserUp,
+                            onPressed: isLoading ? null : signUserUp,
                             width: 249,
                             height: 39,
+                            isLoading: isLoading,
                           ),
 
                           const SizedBox(height: 12),
@@ -281,8 +281,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(Icons.arrow_back, size: 11,),
-                              const SizedBox(width: 4),
                               Text(
                                 'welcome'.tr(),
                                 style: TextStyle(
@@ -292,7 +290,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                               ),
                             ],
                           ),
-                          SizedBox(height: 22),
+                          // SizedBox(height: 22),
                         ],
                       ),
                     ),

@@ -40,7 +40,7 @@ class _SplashScreenState extends State<SplashScreen> {
             children: [
               Image.asset('assets/logos/SplashLogo.png'),
               Text(
-                'SABITOO',
+                'sabitoo',
                 style: GoogleFonts.carterOne(
                   textStyle: TextStyle(
                   color: Color(0xFF3F4FE2),

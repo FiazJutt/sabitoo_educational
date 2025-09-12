@@ -6,7 +6,6 @@ class PrimaryButton extends StatelessWidget {
   final double width;
   final double height;
   final Color backgroundColor;
-  final Color disabledColor;
   final Color loadingColor;
   final BorderRadiusGeometry borderRadius;
   final TextStyle? textStyle;
@@ -20,7 +19,6 @@ class PrimaryButton extends StatelessWidget {
     this.width = 250,
     this.height = 45,
     this.backgroundColor = const Color(0xFF2563EB),
-    this.disabledColor = const Color(0xFF92AEF2),
     this.loadingColor = const Color(0x802563EB),
     this.borderRadius = const BorderRadius.all(Radius.circular(10)),
     this.textStyle,
@@ -30,15 +28,13 @@ class PrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool isEnabled = onPressed != null;
-    final Color resolvedColor = !isEnabled
-        ? disabledColor
-        : (isLoading ? loadingColor : backgroundColor);
 
     return Container(
       decoration: BoxDecoration(
         borderRadius: borderRadius,
-        boxShadow: const [
+        boxShadow: isLoading
+            ? [] // no shadow during loading
+            :  [
           BoxShadow(
             color: Color(0x40000000), // 25% black
             offset: Offset(0, 2),
@@ -51,7 +47,7 @@ class PrimaryButton extends StatelessWidget {
         onPressed: isLoading ? null : onPressed,
         style: ElevatedButton.styleFrom(
           elevation: 0,
-          backgroundColor: resolvedColor,
+          backgroundColor: isLoading ? loadingColor : backgroundColor,
           minimumSize: Size(width, height),
           shape: RoundedRectangleBorder(borderRadius: borderRadius),
         ),

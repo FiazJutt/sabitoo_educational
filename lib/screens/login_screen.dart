@@ -29,7 +29,9 @@ class _LoginScreenState extends State<LoginScreen> {
   /// Function to handle user sign-in
   Future<void> signUserIn() async {
     if (emailController.text.isEmpty || passwordController.text.isEmpty) {
-      showToast(context, "Please fill all fields");
+      showToast(
+          context,
+          context.locale.languageCode == 'fr' ? "Veuillez remplir tous les champs." : "Please fill in all fields.".tr());
       return;
     }
 
@@ -41,6 +43,7 @@ class _LoginScreenState extends State<LoginScreen> {
       await _authService.signInWithEmail(
         emailController.text,
         passwordController.text,
+        context,
       );
 
       if (mounted) {
@@ -51,7 +54,7 @@ class _LoginScreenState extends State<LoginScreen> {
       }
     } on FirebaseAuthException catch (e) {
       // Handle Firebase Auth exceptions
-      showToast(context, e.message ?? "An error occurred", type: 'error');
+      showToast(context, e.message.toString() ?? "An error occurred", type: 'error');
       print(e);
     } finally {
       if (mounted) {
@@ -196,9 +199,10 @@ class _LoginScreenState extends State<LoginScreen> {
                           /// Login Button
                           PrimaryButton(
                             text: "btn_login".tr(),
-                            onPressed: signUserIn,
+                            onPressed: isLoading ? null : signUserIn,
                             width: 250,
                             height: 45,
+                            isLoading: isLoading,
                           ),
                           SizedBox(height: 15),
 

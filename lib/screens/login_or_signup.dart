@@ -73,7 +73,6 @@ class _LoginOrSignupScreenState extends State<LoginOrSignupScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Container(
-                    height: 339,
                     width: 299,
                     decoration: BoxDecoration(
                       color: Color(0xFFFFF8F8),
@@ -86,7 +85,7 @@ class _LoginOrSignupScreenState extends State<LoginOrSignupScreen> {
                     ),
 
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 22.0),
+                      padding: const EdgeInsets.symmetric(horizontal: 22.0, vertical: 22),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.center,
@@ -104,6 +103,7 @@ class _LoginOrSignupScreenState extends State<LoginOrSignupScreen> {
 
                           Text(
                             "welcome".tr(),
+                            textAlign: TextAlign.center,
                             style: TextStyle(
                               color: Color(0xFF2563EB),
                               fontFamily: 'Roboto',
@@ -113,7 +113,7 @@ class _LoginOrSignupScreenState extends State<LoginOrSignupScreen> {
                           ),
 
                           Text(
-                            "connect_learn_share".tr(),
+                            "tagline".tr(),
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               color: Color(0xFF4B5563),
