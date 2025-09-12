@@ -1,14 +1,14 @@
 {
   "project_info": {
-    "project_number": "562170824702",
-    "firebase_url": "https://sabitoo-54f95-default-rtdb.firebaseio.com",
-    "project_id": "sabitoo-54f95",
-    "storage_bucket": "sabitoo-54f95.firebasestorage.app"
+    "project_number": "462109986228",
+    "firebase_url": "https://mysabitoo-puzgoe-default-rtdb.firebaseio.com",
+    "project_id": "mysabitoo-puzgoe",
+    "storage_bucket": "mysabitoo-puzgoe.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:562170824702:android:904ed8d043674b566ce2af",
+        "mobilesdk_app_id": "1:462109986228:android:e4594aefac48d4af5b76e1",
         "android_client_info": {
           "package_name": "com.example.sabitoo"
         }
@@ -16,7 +16,26 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyAinWUr70wzIy-KQO1I3GiCz2-119BLPyM"
+          "current_key": "AIzaSyCGukUSdF8BvDMBLuhByu-ANpYrygwato4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:462109986228:android:c8564eac237c78db5b76e1",
+        "android_client_info": {
+          "package_name": "com.mycompany.mysabitoo"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCGukUSdF8BvDMBLuhByu-ANpYrygwato4"
         }
       ],
       "services": {

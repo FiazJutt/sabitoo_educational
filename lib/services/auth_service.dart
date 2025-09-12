@@ -165,11 +165,11 @@ class AuthService {
               ? 'Les comptes e-mail/mot de passe ne sont pas activés'
               : 'Email/password accounts are not enabled';
           break;
-        case 'weak-password':
-          message = isFrench
-              ? 'Veuillez saisir un mot de passe plus fort'
-              : 'Please enter a stronger password';
-          break;
+        // case 'weak-password':
+        //   message = isFrench
+        //       ? 'Veuillez saisir un mot de passe plus fort'
+        //       : 'Please enter a stronger password';
+        //   break;
         case 'user-disabled':
           message = isFrench
               ? 'Ce compte a été désactivé'

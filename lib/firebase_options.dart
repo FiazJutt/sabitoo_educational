@@ -41,54 +41,52 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyD_l5KW_7egymBo3oE9YaXKVt3_DCUBIkg',
-    appId: '1:562170824702:web:5f4eb8651d8e9d0c6ce2af',
-    messagingSenderId: '562170824702',
-    projectId: 'sabitoo-54f95',
-    authDomain: 'sabitoo-54f95.firebaseapp.com',
-    databaseURL: 'https://sabitoo-54f95-default-rtdb.firebaseio.com',
-    storageBucket: 'sabitoo-54f95.firebasestorage.app',
-    measurementId: 'G-CL0SZGK801',
+    apiKey: 'AIzaSyCCDfYtkXP4n4WvwE9GlU_D0F9w8inQijI',
+    appId: '1:462109986228:web:011f5244023e58dc5b76e1',
+    messagingSenderId: '462109986228',
+    projectId: 'mysabitoo-puzgoe',
+    authDomain: 'mysabitoo-puzgoe.firebaseapp.com',
+    databaseURL: 'https://mysabitoo-puzgoe-default-rtdb.firebaseio.com',
+    storageBucket: 'mysabitoo-puzgoe.firebasestorage.app',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyAinWUr70wzIy-KQO1I3GiCz2-119BLPyM',
-    appId: '1:562170824702:android:904ed8d043674b566ce2af',
-    messagingSenderId: '562170824702',
-    projectId: 'sabitoo-54f95',
-    databaseURL: 'https://sabitoo-54f95-default-rtdb.firebaseio.com',
-    storageBucket: 'sabitoo-54f95.firebasestorage.app',
+    apiKey: 'AIzaSyCGukUSdF8BvDMBLuhByu-ANpYrygwato4',
+    appId: '1:462109986228:android:e4594aefac48d4af5b76e1',
+    messagingSenderId: '462109986228',
+    projectId: 'mysabitoo-puzgoe',
+    databaseURL: 'https://mysabitoo-puzgoe-default-rtdb.firebaseio.com',
+    storageBucket: 'mysabitoo-puzgoe.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyAXx9nc3FBkJt7DZJq9-eV9UYHZHRVYct4',
-    appId: '1:562170824702:ios:5861ed309dc0daa96ce2af',
-    messagingSenderId: '562170824702',
-    projectId: 'sabitoo-54f95',
-    databaseURL: 'https://sabitoo-54f95-default-rtdb.firebaseio.com',
-    storageBucket: 'sabitoo-54f95.firebasestorage.app',
+    apiKey: 'AIzaSyBhIBwKFGTMCZkm03AE8emTs2wLpUGF4mg',
+    appId: '1:462109986228:ios:a383b3e9ea87bbec5b76e1',
+    messagingSenderId: '462109986228',
+    projectId: 'mysabitoo-puzgoe',
+    databaseURL: 'https://mysabitoo-puzgoe-default-rtdb.firebaseio.com',
+    storageBucket: 'mysabitoo-puzgoe.firebasestorage.app',
     iosBundleId: 'com.example.sabitoo',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
-    apiKey: 'AIzaSyAXx9nc3FBkJt7DZJq9-eV9UYHZHRVYct4',
-    appId: '1:562170824702:ios:5861ed309dc0daa96ce2af',
-    messagingSenderId: '562170824702',
-    projectId: 'sabitoo-54f95',
-    databaseURL: 'https://sabitoo-54f95-default-rtdb.firebaseio.com',
-    storageBucket: 'sabitoo-54f95.firebasestorage.app',
+    apiKey: 'AIzaSyBhIBwKFGTMCZkm03AE8emTs2wLpUGF4mg',
+    appId: '1:462109986228:ios:a383b3e9ea87bbec5b76e1',
+    messagingSenderId: '462109986228',
+    projectId: 'mysabitoo-puzgoe',
+    databaseURL: 'https://mysabitoo-puzgoe-default-rtdb.firebaseio.com',
+    storageBucket: 'mysabitoo-puzgoe.firebasestorage.app',
     iosBundleId: 'com.example.sabitoo',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(
-    apiKey: 'AIzaSyD_l5KW_7egymBo3oE9YaXKVt3_DCUBIkg',
-    appId: '1:562170824702:web:f979c93c5271ff8a6ce2af',
-    messagingSenderId: '562170824702',
-    projectId: 'sabitoo-54f95',
-    authDomain: 'sabitoo-54f95.firebaseapp.com',
-    databaseURL: 'https://sabitoo-54f95-default-rtdb.firebaseio.com',
-    storageBucket: 'sabitoo-54f95.firebasestorage.app',
-    measurementId: 'G-5FLW3M07M5',
+    apiKey: 'AIzaSyCCDfYtkXP4n4WvwE9GlU_D0F9w8inQijI',
+    appId: '1:462109986228:web:011f5244023e58dc5b76e1',
+    messagingSenderId: '462109986228',
+    projectId: 'mysabitoo-puzgoe',
+    authDomain: 'mysabitoo-puzgoe.firebaseapp.com',
+    databaseURL: 'https://mysabitoo-puzgoe-default-rtdb.firebaseio.com',
+    storageBucket: 'mysabitoo-puzgoe.firebasestorage.app',
   );
 
 }
