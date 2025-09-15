@@ -245,8 +245,8 @@ class _LoginScreenState extends State<LoginScreen> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(Icons.arrow_back, size: 11),
-                              const SizedBox(width: 4),
+                              // Icon(Icons.arrow_back, size: 11),
+                              // const SizedBox(width: 4),
                               Text(
                                 "welcome".tr(),
                                 style: TextStyle(
