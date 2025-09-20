@@ -88,5 +88,4 @@ class DefaultFirebaseOptions {
     databaseURL: 'https://mysabitoo-puzgoe-default-rtdb.firebaseio.com',
     storageBucket: 'mysabitoo-puzgoe.firebasestorage.app',
   );
-
 }

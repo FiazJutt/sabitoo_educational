@@ -1,4 +1,4 @@
-import 'package:email_otp/email_otp.dart';
+// import 'package:email_otp/email_otp.dart';
 import 'package:flutter/material.dart';
 import 'package:sabitoo/firebase_options.dart';
 import 'package:firebase_core/firebase_core.dart';
