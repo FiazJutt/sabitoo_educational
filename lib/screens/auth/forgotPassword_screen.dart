@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:sabitoo/Widgets/Auth/input_Fields.dart';
 // import 'package:sabitoo/screens/code_screen.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:sabitoo/screens/login_screen.dart';
+import 'package:sabitoo/screens/auth/login_screen.dart';
 import 'package:sabitoo/services/auth_service.dart';
 import 'package:sabitoo/Widgets/primary_button.dart';
 
-import '../Utills/showToast.dart';
+import '../../Utills/showToast.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});

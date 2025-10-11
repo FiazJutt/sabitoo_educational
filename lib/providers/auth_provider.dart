@@ -1,8 +1,8 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:sabitoo/screens/login_OR_signup.dart';
+import 'package:sabitoo/screens/auth/login_or_signup.dart';
 
-import '../screens/home_screen.dart';
+import '../screens/home/home_screen.dart';
 
 class AuthProvider extends StatelessWidget {
   const AuthProvider({super.key});

@@ -2,10 +2,11 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:sabitoo/Utills/showToast.dart';
-import '../Widgets/Auth/input_Fields.dart';
-import '../services/auth_service.dart';
-import '/screens/login_screen.dart';
+import 'package:sabitoo/screens/auth/login_screen.dart';
 import 'package:sabitoo/Widgets/primary_button.dart';
+
+import '../../Widgets/Auth/input_Fields.dart';
+import '../../services/auth_service.dart';
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});

@@ -3,12 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:sabitoo/Utills/showToast.dart';
 import 'package:sabitoo/Widgets/Auth/input_Fields.dart';
 import 'package:sabitoo/Widgets/primary_button.dart';
-import 'package:sabitoo/screens/forgotPassword_screen.dart';
-import 'package:sabitoo/screens/home_screen.dart';
-import 'package:sabitoo/screens/signUp_screen.dart';
+import 'package:sabitoo/screens/home/home_screen.dart';
+import 'package:sabitoo/screens/auth/signup_screen.dart';
 import 'package:easy_localization/easy_localization.dart';
 
-import '../services/auth_service.dart';
+import '../../services/auth_service.dart';
+import 'forgotPassword_screen.dart';
+
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});

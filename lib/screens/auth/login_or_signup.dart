@@ -1,7 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:sabitoo/screens/login_screen.dart';
-import 'package:sabitoo/screens/signUp_screen.dart';
+import 'package:sabitoo/screens/auth/login_screen.dart';
+import 'package:sabitoo/screens/auth/signup_screen.dart';
 import 'package:sabitoo/Widgets/primary_button.dart';
 
 class LoginOrSignupScreen extends StatefulWidget {
