@@ -76,7 +76,7 @@ class BottomNavigationWidget extends StatelessWidget {
                       child: Icon(
                         Icons.add,
                         color: centerButtonColor,
-                        size: 24,
+                        size: 32,
                       ),
                     ),
                   ),
@@ -95,14 +95,17 @@ class BottomNavigationWidget extends StatelessWidget {
                         height: 3,
                         decoration: BoxDecoration(
                           color: isSelected ? selectedItemColor : Colors.transparent,
-                          borderRadius: BorderRadius.circular(2),
+                          borderRadius: const BorderRadius.only(
+                            bottomLeft: Radius.circular(2),
+                            bottomRight: Radius.circular(2),
+                          ),
                         ),
                       ),
                       const SizedBox(height: 6),
                       Icon(
                         item.icon,
                         color: isSelected ? selectedItemColor : unselectedItemColor,
-                        size: 22,
+                        size: 26,
                       ),
                       const SizedBox(height: 3),
                       Text(
@@ -111,12 +114,14 @@ class BottomNavigationWidget extends StatelessWidget {
                           color: isSelected ? selectedItemColor : unselectedItemColor,
                           fontSize: 11,
                           fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                          letterSpacing: -0.2,
+                          // letterSpacing: -0.2,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.center,
                       ),
+                      Spacer()
+                      // const SizedBox(height: 10),
                     ],
                   ),
                 ),
@@ -140,151 +145,3 @@ class BottomNavItem {
     this.isCenterButton = false,
   });
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// import 'package:flutter/material.dart';
-//
-// class BottomNavigationWidget extends StatelessWidget {
-//   final int currentIndex;
-//   final ValueChanged<int> onTap;
-//   final List<BottomNavItem> items;
-//   final Color? backgroundColor;
-//   final Color? selectedItemColor;
-//   final Color? unselectedItemColor;
-//   final Color? centerButtonColor;
-//
-//   const BottomNavigationWidget({
-//     super.key,
-//     required this.currentIndex,
-//     required this.onTap,
-//     required this.items,
-//     this.backgroundColor = Colors.white,
-//     this.selectedItemColor = const Color(0xFF3F4FE2),
-//     this.unselectedItemColor = const Color(0xFF9CA3AF),
-//     this.centerButtonColor = const Color(0xFF3F4FE2),
-//   });
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     return Container(
-//       decoration: BoxDecoration(
-//         color: backgroundColor,
-//         borderRadius: const BorderRadius.only(
-//           topLeft: Radius.circular(20),
-//           topRight: Radius.circular(20),
-//         ),
-//         boxShadow: [
-//           BoxShadow(
-//             color: Colors.black.withOpacity(0.1),
-//             blurRadius: 10,
-//             offset: const Offset(0, -2),
-//           ),
-//         ],
-//       ),
-//       child: SafeArea(
-//         child: Padding(
-//           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-//           child: Row(
-//             mainAxisAlignment: MainAxisAlignment.spaceAround,
-//             children: items.asMap().entries.map((entry) {
-//               final index = entry.key;
-//               final item = entry.value;
-//               final isSelected = index == currentIndex;
-//               final isCenterButton = item.isCenterButton;
-//
-//               if (isCenterButton) {
-//                 return GestureDetector(
-//                   onTap: () => onTap(index),
-//                   child: Container(
-//                     width: 56,
-//                     height: 56,
-//                     decoration: BoxDecoration(
-//                       color: centerButtonColor,
-//                       shape: BoxShape.circle,
-//                       boxShadow: [
-//                         BoxShadow(
-//                           color: centerButtonColor!.withOpacity(0.3),
-//                           blurRadius: 8,
-//                           offset: const Offset(0, 2),
-//                         ),
-//                       ],
-//                     ),
-//                     child: Icon(
-//                       item.icon,
-//                       color: Colors.white,
-//                       size: 24,
-//                     ),
-//                   ),
-//                 );
-//               }
-//
-//               return GestureDetector(
-//                 onTap: () => onTap(index),
-//                 child: Column(
-//                   mainAxisSize: MainAxisSize.min,
-//                   children: [
-//                     // Selection indicator
-//                     if (isSelected)
-//                       Container(
-//                         width: 30,
-//                         height: 3,
-//                         decoration: BoxDecoration(
-//                           color: selectedItemColor,
-//                           borderRadius: BorderRadius.circular(2),
-//                         ),
-//                       ),
-//                     if (isSelected) const SizedBox(height: 4),
-//
-//                     // Icon
-//                     Icon(
-//                       item.icon,
-//                       color: isSelected ? selectedItemColor : unselectedItemColor,
-//                       size: 24,
-//                     ),
-//                     const SizedBox(height: 4),
-//
-//                     // Label
-//                     Text(
-//                       item.label,
-//                       style: TextStyle(
-//                         color: isSelected ? selectedItemColor : unselectedItemColor,
-//                         fontSize: 12,
-//                         fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-//                         fontFamily: 'Roboto',
-//                       ),
-//                     ),
-//                   ],
-//                 ),
-//               );
-//             }).toList(),
-//           ),
-//         ),
-//       ),
-//     );
-//   }
-// }
-//
-// class BottomNavItem {
-//   final IconData icon;
-//   final String label;
-//   final bool isCenterButton;
-//
-//   const BottomNavItem({
-//     required this.icon,
-//     required this.label,
-//     this.isCenterButton = false,
-//   });
-// }

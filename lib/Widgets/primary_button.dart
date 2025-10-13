@@ -28,8 +28,9 @@ class PrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
-    return Container(
+    return Align(
+      alignment: Alignment.center,
+      child: Container(
       decoration: BoxDecoration(
         borderRadius: borderRadius,
         boxShadow: isLoading
@@ -52,6 +53,7 @@ class PrimaryButton extends StatelessWidget {
           shape: RoundedRectangleBorder(borderRadius: borderRadius),
         ),
         child: _buildChild(),
+      ),
       ),
     );
   }
