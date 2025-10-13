@@ -4,6 +4,8 @@ import 'package:sabitoo/firebase_options.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:sabitoo/screens/splash_screen.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:provider/provider.dart';
+import 'providers/post_provider.dart';
 
 void main() async{
   /// initialize the Easy Localization Package for Translation
@@ -27,12 +29,17 @@ void main() async{
 
 
   runApp(
-    EasyLocalization(
-      supportedLocales: const [Locale('en'), Locale('fr')],
-      path: 'assets/translations',
-      fallbackLocale: const Locale('en'),
-      child: const MyApp(),
-    )
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => PostProvider()),
+      ],
+      child: EasyLocalization(
+        supportedLocales: const [Locale('en'), Locale('fr')],
+        path: 'assets/translations',
+        fallbackLocale: const Locale('en'),
+        child: const MyApp(),
+      ),
+    ),
   );
 }
 
