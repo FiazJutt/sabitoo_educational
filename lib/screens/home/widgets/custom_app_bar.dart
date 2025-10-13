@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
@@ -42,25 +43,24 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
       child: SafeArea(
         bottom: false,
         child: Container(
-          height: kToolbarHeight,
+          height: 63,
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: Row(
             children: [
               if (showLogo) ...[
                 // App Logo - Graduation cap icon
-                Icon(
-                  Icons.school,
-                  color: Colors.white,
-                  size: 24,
+                CircleAvatar(
+                  radius: 16,
+                  backgroundColor: Colors.transparent,
+                    child: Image.asset('assets/logos/sabitooIcon.png', color: Colors.white,),
                 ),
-                const SizedBox(width: 6),
               ],
               // App Title
               Text(
                 title,
-                style: TextStyle(
+                style: GoogleFonts.carterOne(
                   color: foregroundColor,
-                  fontSize: 22,
+                  fontSize: 20,
                   fontWeight: FontWeight.w800,
                   fontStyle: FontStyle.italic,
                   letterSpacing: 1,
@@ -72,26 +72,26 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                 margin: const EdgeInsets.only(right: 6),
                 child: Material(
                   color: const Color(0xFF5FD068),
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(50),
                   child: InkWell(
                     onTap: () {},
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(50),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: const [
                           Icon(
                             Icons.trending_up,
                             color: Colors.white,
-                            size: 14,
+                            size: 13,
                           ),
                           SizedBox(width: 3),
                           Text(
                             'Trend',
                             style: TextStyle(
                               color: Colors.white,
-                              fontSize: 10,
+                              fontSize: 9,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -104,26 +104,26 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
               // New Button
               Material(
                 color: const Color(0xFFFFB546),
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(50),
                 child: InkWell(
                   onTap: () {},
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(50),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: const [
                         Icon(
                           Icons.auto_awesome,
                           color: Colors.white,
-                          size: 14,
+                          size: 13,
                         ),
                         SizedBox(width: 3),
                         Text(
                           'New',
                           style: TextStyle(
                             color: Colors.white,
-                            fontSize: 10,
+                            fontSize: 9,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -140,7 +140,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                     icon: const Icon(
                       Icons.notifications,
                       color: Colors.white,
-                      size: 22,
+                      size: 20,
                     ),
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(
@@ -171,10 +171,10 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
               Container(
                 margin: const EdgeInsets.only(right: 4),
                 child: CircleAvatar(
-                  radius: 14,
+                  radius: 13,
                   backgroundColor: Colors.white,
                   child: CircleAvatar(
-                    radius: 13,
+                    radius: 12,
                     backgroundColor: backgroundColor,
                     child: const Icon(
                       Icons.person,
@@ -194,80 +194,3 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
 }
-
-
-
-
-
-
-
-
-
-
-// import 'package:flutter/material.dart';
-//
-// class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
-//   final String title;
-//   final List<Widget>? actions;
-//   final Widget? leading;
-//   final Color? backgroundColor;
-//   final Color? foregroundColor;
-//   final double? elevation;
-//   final bool automaticallyImplyLeading;
-//
-//   const CustomAppBar({
-//     super.key,
-//     required this.title,
-//     this.actions,
-//     this.leading,
-//     this.backgroundColor = const Color(0xFF3F4FE2),
-//     this.foregroundColor = Colors.white,
-//     this.elevation = 0,
-//     this.automaticallyImplyLeading = true,
-//   });
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     return AppBar(
-//       title: Row(
-//         children: [
-//           // App Logo
-//           Container(
-//             width: 32,
-//             height: 32,
-//             decoration: BoxDecoration(
-//               color: Colors.white,
-//               borderRadius: BorderRadius.circular(8),
-//             ),
-//             child: const Icon(
-//               Icons.school,
-//               color: Color(0xFF3F4FE2),
-//               size: 20,
-//             ),
-//           ),
-//           const SizedBox(width: 8),
-//           // App Title
-//           Text(
-//             title,
-//             style: TextStyle(
-//               color: foregroundColor,
-//               fontSize: 20,
-//               fontWeight: FontWeight.bold,
-//               fontFamily: 'Roboto',
-//             ),
-//           ),
-//         ],
-//       ),
-//       backgroundColor: backgroundColor,
-//       foregroundColor: foregroundColor,
-//       elevation: elevation,
-//       automaticallyImplyLeading: automaticallyImplyLeading,
-//       leading: leading,
-//       actions: actions,
-//       centerTitle: false,
-//     );
-//   }
-//
-//   @override
-//   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
-// }
