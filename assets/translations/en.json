@@ -68,5 +68,51 @@
   "success_title": "Password Successfully Reset",
   "success_subtitle": "Your password has been updated successfully.",
   "btn_continue_to_login": "Continue to Login",
-  "redirecting": "Redirecting automatically..."
+  "redirecting": "Redirecting automatically...",
+
+  "tab_timeline": "Timeline",
+  "tab_marketplace": "Market Place",
+
+  "marketplace_title": "Badge Store",
+  "marketplace_subtitle": "Purchase badges to show your recognition and excellence.",
+  "badge_blue": "Blue Badge",
+  "badge_special": "SPECIAL",
+  "badge_student": "Student Badge",
+  "badge_teacher": "Teacher Badge",
+  "badge_parent": "Parent Badge",
+  "badge_professional": "Professional Badge",
+  "badge_for_students": "For Students",
+  "badge_for_teachers": "For Teachers",
+  "badge_for_parents": "For Parents",
+  "badge_for_professionals": "For Professionals",
+  "btn_purchase": "Purchase",
+
+  "dialog_payment_title": "Choose Payment Method",
+  "dialog_item_with_price": "{item} - {price}",
+  "payment_orange_money": "Orange Money",
+  "payment_mtn_money": "MTN Money",
+  "payment_mobile": "Mobile payment",
+  "btn_cancel": "Cancel",
+
+  "btn_complete_payment": "Complete Payment",
+  "payment_enter_number": "Enter your {brand} number",
+  "payment_enter_pin": "Enter your PIN",
+  "payment_details_helper_orange": "Enter your Orange Money details to complete payment",
+  "payment_details_helper_mtn": "Enter your MTN Money details to complete payment",
+  "payment_processing": "Processing, please wait...",
+
+  "pay_success_title": "Payment Successful!",
+  "pay_success_summary": "Your purchase of {badge} has been completed successfully.",
+  "pay_success_continue": "Continue Shopping",
+
+  "pay_failed_title": "Payment Failed",
+  "pay_failed_summary": "Payment for {badge} failed.",
+  "pay_failed_hint": "Your {badge} purchase could not be completed. Please try again.",
+  "pay_failed_try_again": "Try Again",
+  "pay_label_badge": "Badge:",
+  "pay_label_amount": "Amount:",
+  "pay_label_method": "Payment Method:",
+  "pay_label_status": "Status:",
+  "pay_status_completed": "Completed",
+  "pay_status_failed": "Failed"
 }

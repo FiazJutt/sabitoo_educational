@@ -6,6 +6,7 @@ import 'package:sabitoo/screens/splash_screen.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:provider/provider.dart';
 import 'providers/post_provider.dart';
+import 'providers/payment_provider.dart';
 
 void main() async{
   /// initialize the Easy Localization Package for Translation
@@ -32,6 +33,7 @@ void main() async{
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => PostProvider()),
+        ChangeNotifierProvider(create: (_) => PaymentProvider()),
       ],
       child: EasyLocalization(
         supportedLocales: const [Locale('en'), Locale('fr')],

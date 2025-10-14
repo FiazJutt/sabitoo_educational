@@ -68,5 +68,34 @@
   "success_title": "Mot de passe réinitialisé avec succès",
   "success_subtitle": "Votre mot de passe a été mis à jour avec succès.",
   "btn_continue_to_login": "Continuer vers la connexion",
-  "redirecting": "Redirection automatique..."
+  "redirecting": "Redirection automatique...",
+
+  "tab_timeline": "Fil d'actualité",
+  "tab_marketplace": "Market Place",
+
+  "marketplace_title": "Boutique de badges",
+  "marketplace_subtitle": "Achetez des badges pour montrer votre reconnaissance et votre excellence.",
+  "badge_blue": "Badge Bleu",
+  "badge_special": "SPÉCIAL",
+  "badge_student": "Badge Élève",
+  "badge_teacher": "Badge Enseignant",
+  "badge_parent": "Badge Parent",
+  "badge_professional": "Badge Professionnel",
+  "badge_for_students": "Pour les élèves",
+  "badge_for_teachers": "Pour les enseignants",
+  "badge_for_parents": "Pour les parents",
+  "badge_for_professionals": "Pour les professionnels",
+  "btn_purchase": "Acheter",
+
+  "dialog_payment_title": "Choisir le mode de paiement",
+  "dialog_item_with_price": "{item} - {price}",
+  "payment_orange_money": "Orange Money",
+  "payment_mtn_money": "MTN Money",
+  "payment_mobile": "Paiement mobile",
+  "btn_cancel": "Annuler",
+  "btn_complete_payment": "Payer",
+  "payment_enter_number": "Saisissez votre numéro {brand}",
+  "payment_enter_pin": "Saisissez votre code PIN",
+  "payment_details_helper_orange": "Saisissez vos informations Orange Money pour finaliser le paiement",
+  "payment_details_helper_mtn": "Saisissez vos informations MTN Money pour finaliser le paiement"
 }
