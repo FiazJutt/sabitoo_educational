@@ -4,6 +4,16 @@ class FirebaseUtils {
   static DatabaseReference postsRef() =>
       FirebaseDatabase.instance.ref('UsersData/Posts');
 
+  static DatabaseReference commentsRef(String postId) =>
+      postsRef().child(postId).child('comments');
+
+  static DatabaseReference repliesRef(String postId, String commentId) =>
+      commentsRef(postId).child(commentId).child('replies');
+
+  // Reactions: UsersData/Posts/{postId}/reactions/{uid}: { type: 'up'|'down' }
+  static DatabaseReference reactionsRef(String postId) =>
+      postsRef().child(postId).child('reactions');
+
   static Future<String> create(
       DatabaseReference ref, Map<String, dynamic> data) async {
     final pushRef = ref.push();
