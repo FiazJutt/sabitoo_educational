@@ -37,12 +37,15 @@ class _ContactListState extends State<ContactList> {
     final List<ShareContact> filtered = query.isEmpty
         ? widget.contacts
         : widget.contacts
-            .where((c) => c.displayName.toLowerCase().contains(query))
-            .toList();
+              .where((c) => c.displayName.toLowerCase().contains(query))
+              .toList();
 
     return Column(
       children: [
-        _SearchField(controller: _searchController, onChanged: (_) => setState(() {})),
+        _SearchField(
+          controller: _searchController,
+          onChanged: (_) => setState(() {}),
+        ),
         const SizedBox(height: 8),
         Expanded(
           child: ListView.separated(
@@ -62,7 +65,9 @@ class _ContactListState extends State<ContactList> {
                     }
                   });
                   widget.onSelectionChanged?.call(
-                    widget.contacts.where((c) => _selectedIds.contains(c.id)).toList(),
+                    widget.contacts
+                        .where((c) => _selectedIds.contains(c.id))
+                        .toList(),
                   );
                 },
               );
@@ -120,6 +125,20 @@ class _ContactTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Build subtitle with role and school information
+    List<String> subtitleParts = [];
+    if (contact.role != null && contact.role!.isNotEmpty) {
+      subtitleParts.add(contact.role!);
+    }
+    if (contact.school != null && contact.school!.isNotEmpty) {
+      subtitleParts.add(contact.school!);
+    }
+
+    String subtitle = subtitleParts.join(' · ');
+    if (subtitle.isEmpty) {
+      subtitle = contact.avatarUrl != null ? 'Online' : 'Offline';
+    }
+
     return ListTile(
       onTap: onTap,
       leading: Stack(
@@ -127,11 +146,18 @@ class _ContactTile extends StatelessWidget {
           CircleAvatar(
             radius: 16,
             backgroundColor: const Color(0xFF7A4AEA),
-            backgroundImage: contact.avatarUrl != null ? NetworkImage(contact.avatarUrl!) : null,
+            backgroundImage: contact.avatarUrl != null
+                ? NetworkImage(contact.avatarUrl!)
+                : null,
             child: contact.avatarUrl == null
                 ? Text(
-                    contact.displayName.isNotEmpty ? contact.displayName[0].toUpperCase() : '?',
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+                    contact.displayName.isNotEmpty
+                        ? contact.displayName[0].toUpperCase()
+                        : '?',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                    ),
                   )
                 : null,
           ),
@@ -142,21 +168,23 @@ class _ContactTile extends StatelessWidget {
               width: 12,
               height: 12,
               decoration: BoxDecoration(
-                color: contact.isOnline ? const Color(0xFF22C55E) : const Color(0xFF9CA3AF),
+                color: contact.isOnline
+                    ? const Color(0xFF22C55E)
+                    : const Color(0xFF9CA3AF),
                 border: Border.all(color: Colors.white, width: 2),
                 shape: BoxShape.circle,
               ),
             ),
-          )
+          ),
         ],
       ),
       title: Text(
         contact.displayName,
         style: const TextStyle(fontWeight: FontWeight.w600),
       ),
-      subtitle: const Text(
-        'Online',
-        style: TextStyle(fontSize: 12, color: Color(0xFF767676)),
+      subtitle: Text(
+        subtitle,
+        style: const TextStyle(fontSize: 12, color: Color(0xFF767676)),
       ),
       trailing: selected
           ? Icon(Icons.check_circle, color: const Color(0xFF3F51F4))
@@ -171,5 +199,3 @@ class _ContactTile extends StatelessWidget {
     );
   }
 }
-
-
