@@ -1,7 +1,9 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:sabitoo/Widgets/my_buttons.dart';
 import 'package:sabitoo/models/share_contact.dart';
 import 'package:sabitoo/screens/home/widgets/contact_list.dart';
+import 'package:sabitoo/services/contacts_service.dart';
 
 enum ShareMode { private, group }
 
@@ -20,10 +22,12 @@ class PostShareDialog extends StatefulWidget {
 
   static Future<List<ShareContact>?> show(
     BuildContext context, {
-    required List<ShareContact> contacts,
     ShareMode initialMode = ShareMode.private,
     bool isSubmitting = false,
-  }) {
+  }) async {
+    // Fetch real user contacts instead of using sample data
+    final contacts = await ContactsService.fetchRealUserContacts();
+
     return showDialog<List<ShareContact>>(
       context: context,
       barrierDismissible: true,
@@ -205,5 +209,3 @@ class _ModeChip extends StatelessWidget {
     );
   }
 }
-
-

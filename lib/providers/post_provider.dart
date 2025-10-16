@@ -57,6 +57,16 @@ class PostProvider extends ChangeNotifier {
 
   DatabaseReference get _postsRef => FirebaseUtils.postsRef();
 
+  // Reactions state
+  final Map<String, int> _upvoteCountByPost = {};
+  final Map<String, int> _downvoteCountByPost = {};
+  final Map<String, String?> _myReactionByPost = {}; // 'up' | 'down' | null
+  final Map<String, StreamSubscription<DatabaseEvent>> _reactionSubs = {};
+
+  int upvotesFor(String postId) => _upvoteCountByPost[postId] ?? 0;
+  int downvotesFor(String postId) => _downvoteCountByPost[postId] ?? 0;
+  String? myReactionFor(String postId) => _myReactionByPost[postId];
+
   Future<void> createPost({
     required String category,
     required String subject,
@@ -140,6 +150,7 @@ class PostProvider extends ChangeNotifier {
       final post = Post.fromSnapshot(snap);
       _posts.insert(0, post);
       _ensureUserMetaListener(post.authorId);
+      _ensureReactionsListener(post.id);
       notifyListeners();
     });
     // child changed
@@ -149,6 +160,7 @@ class PostProvider extends ChangeNotifier {
       if (idx != -1) {
         _posts[idx] = updated;
         _ensureUserMetaListener(updated.authorId);
+        _ensureReactionsListener(updated.id);
         notifyListeners();
       }
     });
@@ -172,6 +184,59 @@ class PostProvider extends ChangeNotifier {
       notifyListeners();
     });
     _userMetaSubs[uid] = sub;
+  }
+
+  void _ensureReactionsListener(String postId) {
+    if (postId.isEmpty) return;
+    if (_reactionSubs.containsKey(postId)) return;
+    final ref = FirebaseUtils.reactionsRef(postId);
+    final sub = ref.onValue.listen((event) {
+      int up = 0;
+      int down = 0;
+      String? mine;
+      final user = FirebaseAuth.instance.currentUser;
+      final val = event.snapshot.value;
+      if (val is Map) {
+        val.forEach((key, v) {
+          final m = (v as Map?) ?? {};
+          final type = m['type']?.toString();
+          if (type == 'up') up++;
+          if (type == 'down') down++;
+          if (user != null && key.toString() == user.uid) {
+            mine = type;
+          }
+        });
+      }
+      _upvoteCountByPost[postId] = up;
+      _downvoteCountByPost[postId] = down;
+      _myReactionByPost[postId] = mine;
+      notifyListeners();
+    });
+    _reactionSubs[postId] = sub;
+  }
+
+  Future<void> toggleUpvote(String postId) async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
+    final ref = FirebaseUtils.reactionsRef(postId).child(user.uid);
+    final current = _myReactionByPost[postId];
+    if (current == 'up') {
+      await ref.remove();
+    } else {
+      await ref.set({'type': 'up'});
+    }
+  }
+
+  Future<void> toggleDownvote(String postId) async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
+    final ref = FirebaseUtils.reactionsRef(postId).child(user.uid);
+    final current = _myReactionByPost[postId];
+    if (current == 'down') {
+      await ref.remove();
+    } else {
+      await ref.set({'type': 'down'});
+    }
   }
 
   @override
