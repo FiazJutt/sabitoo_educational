@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:sabitoo/core/constants/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:sabitoo/screens/home/widgets/comments_bottom_sheet.dart';
@@ -11,6 +12,7 @@ class PostCard extends StatelessWidget {
   final String subjectChip;
   final String content;
   final String? postId;
+  final String? authorId; // Add authorId parameter
   final int? upvotes;
   final int? downvotes;
   final int? comments;
@@ -25,6 +27,7 @@ class PostCard extends StatelessWidget {
     required this.subjectChip,
     required this.content,
     this.postId,
+    this.authorId, // Add authorId parameter
     this.authorSubtitle,
     this.upvotes,
     this.downvotes,
@@ -50,6 +53,10 @@ class PostCard extends StatelessWidget {
     final Color downvoteColor = (myReaction == 'down' && (downvotes ?? 0) > 0)
         ? Colors.red
         : Colors.black;
+
+    // Check if current user is the author of this post
+    final currentUser = FirebaseAuth.instance.currentUser;
+    final isPostAuthor = currentUser != null && authorId == currentUser.uid;
 
     return Container(
       decoration: BoxDecoration(
@@ -263,6 +270,16 @@ class PostCard extends StatelessWidget {
                         ),
                       ),
                       const Spacer(),
+                      // Show delete button only if user is the post author
+                      if (isPostAuthor && postId != null)
+                        IconButton(
+                          icon: const Icon(
+                            Icons.delete,
+                            color: Colors.red,
+                            size: 20,
+                          ),
+                          onPressed: () => _confirmDeletePost(context),
+                        ),
                       GestureDetector(
                         onTap: onShare,
                         child: Container(
@@ -301,6 +318,53 @@ class PostCard extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  // Function to confirm and delete post
+  void _confirmDeletePost(BuildContext context) {
+    if (postId == null) return;
+
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Delete Post'),
+          content: const Text(
+            'Are you sure you want to delete this post? This action cannot be undone.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+                _deletePost(context);
+              },
+              child: const Text('Delete', style: TextStyle(color: Colors.red)),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  // Function to delete the post
+  void _deletePost(BuildContext context) {
+    if (postId == null) return;
+
+    final postProvider = context.read<PostProvider>();
+    try {
+      postProvider.deletePost(postId!);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Post deleted successfully')),
+      );
+    } catch (e) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Failed to delete post: $e')));
+    }
   }
 
   // Function to get total comment count including replies

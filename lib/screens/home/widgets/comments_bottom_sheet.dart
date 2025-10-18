@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:sabitoo/core/constants/app_colors.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../../../services/comment_service.dart';
 
 class CommentsBottomSheet extends StatefulWidget {
@@ -42,76 +43,28 @@ class CommentsBottomSheet extends StatefulWidget {
 }
 
 class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
-  late final CommentsController _controller;
-  bool _isRecording = false;
-  bool _isPlaying = false;
-  bool _hasRecording = false;
-  Duration _recordingDuration = Duration.zero;
+  late final CommentService _commentService;
+  late final VoidCallback _stateListener;
 
   @override
   void initState() {
     super.initState();
-    _controller = CommentsController(widget.postId);
+    _commentService = CommentService(widget.postId);
+    _stateListener = () => setState(() {});
 
     // Add listener to text controller to update UI when text changes
-    _controller.textController.addListener(() {
-      setState(() {});
-    });
+    _commentService.textController.addListener(_stateListener);
+
+    // Add listener to update UI when recording state changes
+    _commentService.addListener(_stateListener);
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _commentService.textController.removeListener(_stateListener);
+    _commentService.removeListener(_stateListener);
+    _commentService.dispose();
     super.dispose();
-  }
-
-  void _startRecording() {
-    setState(() {
-      _isRecording = true;
-      _recordingDuration = Duration.zero;
-      // Simulate recording timer
-      _startTimer();
-    });
-  }
-
-  void _stopRecording() {
-    setState(() {
-      _isRecording = false;
-      _hasRecording = true;
-    });
-  }
-
-  void _playRecording() {
-    setState(() {
-      _isPlaying = !_isPlaying;
-    });
-  }
-
-  void _sendVoiceMessage() {
-    setState(() {
-      _hasRecording = false;
-      _isPlaying = false;
-    });
-  }
-
-  void _discardRecording() {
-    setState(() {
-      _hasRecording = false;
-      _isPlaying = false;
-      _recordingDuration = Duration.zero;
-    });
-  }
-
-  void _startTimer() {
-    // This is a placeholder for actual timer implementation
-    // In a real implementation, you would use a Timer to update the duration
-  }
-
-  String _formatDuration(Duration duration) {
-    String twoDigits(int n) => n.toString().padLeft(2, '0');
-    String twoDigitMinutes = twoDigits(duration.inMinutes.remainder(60));
-    String twoDigitSeconds = twoDigits(duration.inSeconds.remainder(60));
-    return "${twoDigits(duration.inHours)}:$twoDigitMinutes:$twoDigitSeconds";
   }
 
   @override
@@ -152,7 +105,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
               child: CommentsList(
                 postId: widget.postId,
                 controller: scrollController,
-                onReply: _controller.setReply,
+                onReply: _commentService.setReply,
               ),
             ),
             const Divider(
@@ -180,7 +133,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
 
   Widget _buildInputSection() {
     // Show voice recording UI when recording or has recording
-    if (_isRecording || _hasRecording) {
+    if (_commentService.isRecording || _commentService.hasRecording) {
       return _buildVoiceRecordingUI();
     }
 
@@ -198,15 +151,15 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
         ),
         const SizedBox(width: 10),
         Expanded(
-          child: _controller.replyToCommentId == null
+          child: _commentService.replyToCommentId == null
               ? _buildNormalInput()
               : _buildReplyInput(),
         ),
         const SizedBox(width: 8),
         // Show voice button when text is empty, send button when text is not empty
-        _controller.textController.text.isEmpty
-            ? VoiceButton(onTap: _startRecording)
-            : SendButton(onTap: () => _controller.submitComment(context)),
+        _commentService.textController.text.isEmpty
+            ? VoiceButton(onTap: _commentService.startRecording)
+            : SendButton(onTap: () => _commentService.submitComment(context)),
       ],
     );
   }
@@ -214,83 +167,104 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
   Widget _buildVoiceRecordingUI() {
     return Column(
       children: [
-        // Circular container with recording progress and time
+        // Compact container with recording progress and time
         Container(
-          height: 30,
-          width: 300,
+          height: 40,
+          width: double.infinity,
 
           decoration: BoxDecoration(
             color: Colors.white.withOpacity(0.2),
-            borderRadius: BorderRadius.circular(30),
+            borderRadius: BorderRadius.circular(20),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
               Container(
-                width: 80,
-                height: 60,
+                width: 60,
+                height: 40,
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(30),
-                    bottomLeft: Radius.circular(30),
+                    topLeft: Radius.circular(20),
+                    bottomLeft: Radius.circular(20),
                   ),
                 ),
 
                 child: Center(
                   child: Text(
-                    _formatDuration(_recordingDuration),
+                    _commentService.formatDuration(
+                      _commentService.recordingDuration,
+                    ),
                     style: const TextStyle(
                       color: AppColors.primaryBlue,
-                      fontSize: 14,
+                      fontSize: 12,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
               ),
-              // Sound wave visualization
-              _SoundWaveVisualization(isRecording: _isRecording),
+              // Sound wave visualization that fills the full width
+              Expanded(
+                child: _SoundWaveVisualization(
+                  isRecording: _commentService.isRecording,
+                  isPaused: _commentService.isPaused, // Pass paused state
+                ),
+              ),
             ],
           ),
         ),
         const SizedBox(height: 16),
-        // Voice control buttons
+        // Voice control buttons with proper spacing
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             // Delete/Discard button (white icon)
             IconButton(
               padding: EdgeInsets.zero,
-              onPressed: _discardRecording,
+              onPressed: _commentService.discardRecording,
               icon: const Icon(
                 Icons.delete,
                 size: 20,
                 color: Colors.white, // White icon
               ),
             ),
-            const SizedBox(width: 30), // Increased spacing
+            const SizedBox(width: 30), // 30 pixels spacing as per requirements
             // Pause/Resume button (red for pause, green for play)
             IconButton(
               padding: EdgeInsets.zero,
-              onPressed: _isRecording ? _stopRecording : _playRecording,
+              onPressed: _commentService.isRecording
+                  ? (_commentService.isPaused
+                        ? _commentService
+                              .resumeRecording // Resume if paused
+                        : _commentService.pauseRecording) // Pause if recording
+                  : _commentService.playRecording,
               icon: Icon(
-                _isRecording
-                    ? Icons.pause
-                    : (_isPlaying ? Icons.pause : Icons.play_arrow),
+                _commentService.isRecording
+                    ? (_commentService.isPaused
+                          ? Icons
+                                .play_arrow // Show play icon when paused
+                          : Icons.pause) // Show pause icon when recording
+                    : (_commentService.isPlaying
+                          ? Icons.pause
+                          : Icons.play_arrow),
                 size: 24,
-                color: _isRecording
-                    ? Colors
-                          .red // Red for pause during recording
-                    : (_isPlaying
+                color: _commentService.isRecording
+                    ? (_commentService.isPaused
+                          ? Colors
+                                .green // Green for play when paused
+                          : Colors.red) // Red for pause during recording
+                    : (_commentService.isPlaying
                           ? Colors.red
                           : Colors.green), // Red for pause, green for play
               ),
             ),
-            const SizedBox(width: 30), // Increased spacing
+            const SizedBox(width: 30), // 30 pixels spacing as per requirements
             // Send button (white icon)
             IconButton(
               padding: EdgeInsets.zero,
-              onPressed: _hasRecording ? _sendVoiceMessage : null,
+              onPressed: _commentService.hasRecording
+                  ? () => _commentService.sendVoiceMessage(context)
+                  : null,
               icon: const Icon(
                 Icons.send_rounded,
                 size: 20,
@@ -311,7 +285,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
         borderRadius: BorderRadius.circular(50),
       ),
       child: TextField(
-        controller: _controller.textController,
+        controller: _commentService.textController,
         decoration: const InputDecoration(
           hintText: 'Leave a comment...',
           border: InputBorder.none,
@@ -336,7 +310,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
               children: [
                 Expanded(
                   child: Text(
-                    'Replying to ${_controller.replyToAuthor ?? ''}',
+                    'Replying to ${_commentService.replyToAuthor ?? ''}',
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       color: Colors.white,
@@ -347,7 +321,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                 ),
                 GestureDetector(
                   onTap: () => setState(() {
-                    _controller.clearReply();
+                    _commentService.clearReply();
                   }),
                   child: const Icon(Icons.close, color: Colors.white, size: 16),
                 ),
@@ -358,7 +332,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: const BoxDecoration(color: Color(0xFFF3F4F6)),
             child: TextField(
-              controller: _controller.textController,
+              controller: _commentService.textController,
               decoration: const InputDecoration(
                 hintText: 'Write a reply...',
                 border: InputBorder.none,
@@ -376,8 +350,12 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
 // Sound wave visualization widget
 class _SoundWaveVisualization extends StatefulWidget {
   final bool isRecording;
+  final bool isPaused; // Add paused state
 
-  const _SoundWaveVisualization({required this.isRecording});
+  const _SoundWaveVisualization({
+    required this.isRecording,
+    this.isPaused = false,
+  });
 
   @override
   State<_SoundWaveVisualization> createState() =>
@@ -397,8 +375,8 @@ class _SoundWaveVisualizationState extends State<_SoundWaveVisualization>
       vsync: this,
     )..repeat();
 
-    // Update bar heights periodically when recording
-    if (widget.isRecording) {
+    // Update bar heights periodically when recording and not paused
+    if (widget.isRecording && !widget.isPaused) {
       _updateBarHeights();
     }
   }
@@ -406,11 +384,13 @@ class _SoundWaveVisualizationState extends State<_SoundWaveVisualization>
   @override
   void didUpdateWidget(covariant _SoundWaveVisualization oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.isRecording != widget.isRecording) {
-      if (widget.isRecording) {
+    // Check both recording and paused states
+    if (oldWidget.isRecording != widget.isRecording ||
+        oldWidget.isPaused != widget.isPaused) {
+      if (widget.isRecording && !widget.isPaused) {
         _updateBarHeights();
       } else {
-        // Reset to default heights when not recording
+        // Reset to default heights when not recording or paused
         setState(() {
           _barHeights = List.generate(30, (index) => 0.3);
         });
@@ -419,7 +399,8 @@ class _SoundWaveVisualizationState extends State<_SoundWaveVisualization>
   }
 
   void _updateBarHeights() {
-    if (!widget.isRecording) return;
+    // Only update if recording and not paused
+    if (!widget.isRecording || widget.isPaused) return;
 
     setState(() {
       // Generate random heights for sound wave effect
@@ -438,7 +419,7 @@ class _SoundWaveVisualizationState extends State<_SoundWaveVisualization>
 
     // Schedule next update
     Future.delayed(const Duration(milliseconds: 100), () {
-      if (widget.isRecording && mounted) {
+      if (widget.isRecording && !widget.isPaused && mounted) {
         _updateBarHeights();
       }
     });
@@ -458,21 +439,29 @@ class _SoundWaveVisualizationState extends State<_SoundWaveVisualization>
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.start,
-        children: List.generate(30, (index) {
-          return Container(
-            width: 3,
-            height: 30 * _barHeights[index],
-            margin: const EdgeInsets.symmetric(horizontal: 1),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(2),
-            ),
-          );
-        }),
-      ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Calculate how many bars we can fit based on available width
+        final barCount = (constraints.maxWidth / 4).floor().clamp(10, 50);
+        return Center(
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: List.generate(barCount, (index) {
+              // Scale the index to match our pre-generated bar heights
+              final scaledIndex = (index * 30 / barCount).floor();
+              return Container(
+                width: 3,
+                height: 30 * _barHeights[scaledIndex],
+                margin: const EdgeInsets.symmetric(horizontal: 1),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              );
+            }),
+          ),
+        );
+      },
     );
   }
 }
@@ -515,6 +504,11 @@ class CommentsList extends StatelessWidget {
           itemCount: items.length,
           itemBuilder: (context, index) {
             final c = items[index];
+            // Check if current user is the author of this comment
+            final currentUser = FirebaseAuth.instance.currentUser;
+            final isCommentAuthor =
+                currentUser != null && c.authorId == currentUser.uid;
+
             return Padding(
               padding: const EdgeInsets.only(bottom: 16.0),
               child: Row(
@@ -537,13 +531,33 @@ class CommentsList extends StatelessWidget {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
-                                    c.authorName ?? 'Unknown',
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w600,
-                                      color: AppColors.textPrimary,
-                                    ),
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          c.authorName ?? 'Unknown',
+                                          style: const TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w600,
+                                            color: AppColors.textPrimary,
+                                          ),
+                                        ),
+                                      ),
+                                      // Delete button for comments (only show if user is the author)
+                                      if (isCommentAuthor)
+                                        IconButton(
+                                          icon: const Icon(
+                                            Icons.delete,
+                                            size: 16,
+                                            color: Colors.red,
+                                          ),
+                                          onPressed: () =>
+                                              _confirmDeleteComment(
+                                                context,
+                                                c.id,
+                                              ),
+                                        ),
+                                    ],
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
@@ -580,6 +594,49 @@ class CommentsList extends StatelessWidget {
         );
       },
     );
+  }
+
+  // Function to confirm and delete comment
+  void _confirmDeleteComment(BuildContext context, String commentId) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Delete Comment'),
+          content: const Text(
+            'Are you sure you want to delete this comment? This action cannot be undone.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+                _deleteComment(context, commentId);
+              },
+              child: const Text('Delete', style: TextStyle(color: Colors.red)),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  // Function to delete the comment
+  void _deleteComment(BuildContext context, String commentId) {
+    final commentService = CommentService(postId);
+    try {
+      commentService.deleteComment(commentId);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Comment deleted successfully')),
+      );
+    } catch (e) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Failed to delete comment: $e')));
+    }
   }
 }
 
@@ -618,8 +675,13 @@ class _RepliesSectionState extends State<RepliesSection> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  ...visible.map(
-                    (r) => Padding(
+                  ...visible.map((r) {
+                    // Check if current user is the author of this reply
+                    final currentUser = FirebaseAuth.instance.currentUser;
+                    final isReplyAuthor =
+                        currentUser != null && r.authorId == currentUser.uid;
+
+                    return Padding(
                       padding: const EdgeInsets.only(bottom: 10.0),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -638,13 +700,30 @@ class _RepliesSectionState extends State<RepliesSection> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  r.authorName ?? 'Unknown',
-                                  style: const TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColors.textPrimary,
-                                  ),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        r.authorName ?? 'Unknown',
+                                        style: const TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w600,
+                                          color: AppColors.textPrimary,
+                                        ),
+                                      ),
+                                    ),
+                                    // Delete button for replies (only show if user is the author)
+                                    if (isReplyAuthor)
+                                      IconButton(
+                                        icon: const Icon(
+                                          Icons.delete,
+                                          size: 14,
+                                          color: Colors.red,
+                                        ),
+                                        onPressed: () =>
+                                            _confirmDeleteReply(context, r.id),
+                                      ),
+                                  ],
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
@@ -659,8 +738,8 @@ class _RepliesSectionState extends State<RepliesSection> {
                           ),
                         ],
                       ),
-                    ),
-                  ),
+                    );
+                  }),
                 ],
               ),
             ),
@@ -683,6 +762,49 @@ class _RepliesSectionState extends State<RepliesSection> {
         );
       },
     );
+  }
+
+  // Function to confirm and delete reply
+  void _confirmDeleteReply(BuildContext context, String replyId) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Delete Reply'),
+          content: const Text(
+            'Are you sure you want to delete this reply? This action cannot be undone.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+                _deleteReply(context, replyId);
+              },
+              child: const Text('Delete', style: TextStyle(color: Colors.red)),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  // Function to delete the reply
+  void _deleteReply(BuildContext context, String replyId) {
+    final commentService = CommentService(widget.postId);
+    try {
+      commentService.deleteReply(widget.commentId, replyId);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Reply deleted successfully')),
+      );
+    } catch (e) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Failed to delete reply: $e')));
+    }
   }
 }
 

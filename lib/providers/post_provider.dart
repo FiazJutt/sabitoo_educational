@@ -15,7 +15,6 @@ class PostProvider extends ChangeNotifier {
   final Map<String, UserMeta> _userMetaByUid = {};
   Map<String, UserMeta> get userMetaByUid => _userMetaByUid;
 
-
   String _query = '';
   String get query => _query;
   set query(String value) {
@@ -28,9 +27,9 @@ class PostProvider extends ChangeNotifier {
     if (q.isEmpty) return true;
     final lc = q.toLowerCase();
     final author = (meta?.name ?? p.authorName ?? '').toLowerCase();
-    return p.subject.toLowerCase().contains(lc)
-        || p.content.toLowerCase().contains(lc)
-        || author.contains(lc);
+    return p.subject.toLowerCase().contains(lc) ||
+        p.content.toLowerCase().contains(lc) ||
+        author.contains(lc);
   }
 
   List<Post> filterByCategory(String categoryKey, Map<String, UserMeta> meta) {
@@ -122,11 +121,11 @@ class PostProvider extends ChangeNotifier {
           .child('UsersByUid')
           .child(user.uid)
           .update({
-        'name': user.displayName,
-        'role': role,
-        'school': school,
-        'photoUrl': user.photoURL,
-      });
+            'name': user.displayName,
+            'role': role,
+            'school': school,
+            'photoUrl': user.photoURL,
+          });
       // Optimistic update will come via listener shortly; no need to add immediately
       creating = false;
       notifyListeners();
@@ -145,7 +144,9 @@ class PostProvider extends ChangeNotifier {
     _childRemovedSub?.cancel();
 
     // child added
-    _childAddedSub = _postsRef.orderByChild('createdAt').onChildAdded.listen((e) {
+    _childAddedSub = _postsRef.orderByChild('createdAt').onChildAdded.listen((
+      e,
+    ) {
       final snap = e.snapshot;
       final post = Post.fromSnapshot(snap);
       _posts.insert(0, post);
@@ -239,6 +240,38 @@ class PostProvider extends ChangeNotifier {
     }
   }
 
+  // Add method to delete a post (with authorization check)
+  Future<void> deletePost(String postId) async {
+    try {
+      final user = FirebaseAuth.instance.currentUser;
+      if (user == null) throw Exception('Not authenticated');
+
+      // Get the post to check ownership
+      final postRef = FirebaseUtils.postsRef().child(postId);
+      final postSnapshot = await postRef.get();
+
+      if (!postSnapshot.exists) {
+        throw Exception('Post not found');
+      }
+
+      final postData = postSnapshot.value as Map?;
+      final postAuthorId = postData?['authorId']?.toString();
+
+      // Check if the current user is the author of the post
+      if (postAuthorId != user.uid) {
+        throw Exception('Not authorized to delete this post');
+      }
+
+      await FirebaseUtils.deletePost(postId);
+      // Remove from local list
+      _posts.removeWhere((post) => post.id == postId);
+      notifyListeners();
+    } catch (e) {
+      print('Error deleting post: $e');
+      rethrow;
+    }
+  }
+
   @override
   void dispose() {
     _childAddedSub?.cancel();
@@ -251,5 +284,3 @@ class PostProvider extends ChangeNotifier {
     super.dispose();
   }
 }
-
-
