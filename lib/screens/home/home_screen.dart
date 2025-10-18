@@ -206,6 +206,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ].join(' · ');
                     return PostCard(
                       postId: p.id,
+                      authorId: p.authorId,
                       authorName: meta?.name ?? p.authorName ?? 'Unknown',
                       authorSubtitle: subtitle.isEmpty ? null : subtitle,
                       subjectChip: p.subject,

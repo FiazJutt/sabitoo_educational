@@ -80,10 +80,12 @@
   "badge_student": "Student Badge",
   "badge_teacher": "Teacher Badge",
   "badge_parent": "Parent Badge",
+  "badge_pta": "PTA Badge",
   "badge_professional": "Professional Badge",
   "badge_for_students": "For Students",
   "badge_for_teachers": "For Teachers",
   "badge_for_parents": "For Parents",
+  "badge_for_pta": "For PTA",
   "badge_for_professionals": "For Professionals",
   "btn_purchase": "Purchase",
 

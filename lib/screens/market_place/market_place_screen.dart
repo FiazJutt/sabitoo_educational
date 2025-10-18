@@ -165,8 +165,8 @@ class _MarketPlaceScreenState extends State<MarketPlaceScreen> {
       case 'pta':
       case 'PTA':
         return _CardConfig(
-          title: 'badge_parent'.tr(),
-          subtitle: 'badge_for_parents'.tr(),
+          title: 'badge_pta'.tr(),
+          subtitle: 'badge_for_pta'.tr(),
           icon: Icons.groups_2_outlined,
           borderColor: const Color(0xFF9333EA),
           fillTint: const Color(0x1A9333EA),

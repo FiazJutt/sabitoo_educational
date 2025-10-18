@@ -80,11 +80,13 @@
   "badge_student": "Badge Élève",
   "badge_teacher": "Badge Enseignant",
   "badge_parent": "Badge Parent",
+  "badge_pta": "Badge APEE",
   "badge_professional": "Badge Professionnel",
   "badge_for_students": "Pour les élèves",
   "badge_for_teachers": "Pour les enseignants",
   "badge_for_parents": "Pour les parents",
   "badge_for_professionals": "Pour les professionnels",
+  "badge_for_pta": "Pour les APEE",
   "btn_purchase": "Acheter",
 
   "dialog_payment_title": "Choisir le mode de paiement",
