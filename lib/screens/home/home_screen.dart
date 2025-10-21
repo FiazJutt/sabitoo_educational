@@ -12,6 +12,7 @@ import 'home_backend.dart';
 import 'package:provider/provider.dart';
 import '../../providers/post_provider.dart';
 import 'widgets/post_card.dart';
+import '../profile/profile_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});

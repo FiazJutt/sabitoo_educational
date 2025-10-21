@@ -272,15 +272,59 @@ class PostProvider extends ChangeNotifier {
     }
   }
 
-  @override
-  void dispose() {
-    _childAddedSub?.cancel();
-    _childChangedSub?.cancel();
-    _childRemovedSub?.cancel();
-    for (final s in _userMetaSubs.values) {
-      s.cancel();
+  /// Fetch posts by a specific user
+  Future<List<Post>> fetchPostsByUser(String userId) async {
+    try {
+      final snapshot = await _postsRef
+          .orderByChild('authorId')
+          .equalTo(userId)
+          .get();
+
+      final posts = <Post>[];
+      if (snapshot.exists) {
+        final data = snapshot.value as Map?;
+        if (data != null) {
+          data.forEach((key, value) {
+            if (value is Map) {
+              // Create a Post directly from the data
+              final post = _createPostFromData(key, value);
+              posts.add(post);
+            }
+          });
+        }
+      }
+
+      // Sort by creation time, newest first
+      posts.sort((a, b) => (b.createdAt ?? 0).compareTo(a.createdAt ?? 0));
+
+      return posts;
+    } catch (e) {
+      // Return empty list on error
+      return [];
     }
-    _userMetaSubs.clear();
-    super.dispose();
+  }
+
+  // Helper method to create a Post from raw data
+  Post _createPostFromData(String id, Map<dynamic, dynamic> data) {
+    String readString(String key) => (data[key] ?? '').toString();
+    int? readInt(String key) {
+      final v = data[key];
+      if (v == null) return null;
+      if (v is int) return v;
+      return int.tryParse(v.toString());
+    }
+
+    return Post(
+      id: id,
+      authorId: readString('authorId'),
+      authorName: data['authorName']?.toString(),
+      authorRole: data['authorRole']?.toString(),
+      authorSchool: data['authorSchool']?.toString(),
+      category: readString('category'),
+      subject: readString('subject'),
+      content: readString('content'),
+      createdAt: readInt('createdAt'),
+      updatedAt: readInt('updatedAt'),
+    );
   }
 }

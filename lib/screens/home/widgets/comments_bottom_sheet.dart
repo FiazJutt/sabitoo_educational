@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:sabitoo/core/constants/app_colors.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../../../services/comment_service.dart';
+import '../../../services/navigation_service.dart';
+import '../../../Widgets/voice_recording_widget.dart';
 
 class CommentsBottomSheet extends StatefulWidget {
   final String postId;
@@ -134,7 +136,10 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
   Widget _buildInputSection() {
     // Show voice recording UI when recording or has recording
     if (_commentService.isRecording || _commentService.hasRecording) {
-      return _buildVoiceRecordingUI();
+      return VoiceRecordingWidget(
+        commentService: _commentService,
+        onSendVoiceMessage: () => _commentService.sendVoiceMessage(context),
+      );
     }
 
     // Show normal input or reply input
@@ -160,119 +165,6 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
         _commentService.textController.text.isEmpty
             ? VoiceButton(onTap: _commentService.startRecording)
             : SendButton(onTap: () => _commentService.submitComment(context)),
-      ],
-    );
-  }
-
-  Widget _buildVoiceRecordingUI() {
-    return Column(
-      children: [
-        // Compact container with recording progress and time
-        Container(
-          height: 40,
-          width: double.infinity,
-
-          decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.2),
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: [
-              Container(
-                width: 60,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(20),
-                    bottomLeft: Radius.circular(20),
-                  ),
-                ),
-
-                child: Center(
-                  child: Text(
-                    _commentService.formatDuration(
-                      _commentService.recordingDuration,
-                    ),
-                    style: const TextStyle(
-                      color: AppColors.primaryBlue,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
-              // Sound wave visualization that fills the full width
-              Expanded(
-                child: _SoundWaveVisualization(
-                  isRecording: _commentService.isRecording,
-                  isPaused: _commentService.isPaused, // Pass paused state
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
-        // Voice control buttons with proper spacing
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            // Delete/Discard button (white icon)
-            IconButton(
-              padding: EdgeInsets.zero,
-              onPressed: _commentService.discardRecording,
-              icon: const Icon(
-                Icons.delete,
-                size: 20,
-                color: Colors.white, // White icon
-              ),
-            ),
-            const SizedBox(width: 30), // 30 pixels spacing as per requirements
-            // Pause/Resume button (red for pause, green for play)
-            IconButton(
-              padding: EdgeInsets.zero,
-              onPressed: _commentService.isRecording
-                  ? (_commentService.isPaused
-                        ? _commentService
-                              .resumeRecording // Resume if paused
-                        : _commentService.pauseRecording) // Pause if recording
-                  : _commentService.playRecording,
-              icon: Icon(
-                _commentService.isRecording
-                    ? (_commentService.isPaused
-                          ? Icons
-                                .play_arrow // Show play icon when paused
-                          : Icons.pause) // Show pause icon when recording
-                    : (_commentService.isPlaying
-                          ? Icons.pause
-                          : Icons.play_arrow),
-                size: 24,
-                color: _commentService.isRecording
-                    ? (_commentService.isPaused
-                          ? Colors
-                                .green // Green for play when paused
-                          : Colors.red) // Red for pause during recording
-                    : (_commentService.isPlaying
-                          ? Colors.red
-                          : Colors.green), // Red for pause, green for play
-              ),
-            ),
-            const SizedBox(width: 30), // 30 pixels spacing as per requirements
-            // Send button (white icon)
-            IconButton(
-              padding: EdgeInsets.zero,
-              onPressed: _commentService.hasRecording
-                  ? () => _commentService.sendVoiceMessage(context)
-                  : null,
-              icon: const Icon(
-                Icons.send_rounded,
-                size: 20,
-                color: Colors.white, // White icon
-              ),
-            ),
-          ],
-        ),
       ],
     );
   }
@@ -347,125 +239,6 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
   }
 }
 
-// Sound wave visualization widget
-class _SoundWaveVisualization extends StatefulWidget {
-  final bool isRecording;
-  final bool isPaused; // Add paused state
-
-  const _SoundWaveVisualization({
-    required this.isRecording,
-    this.isPaused = false,
-  });
-
-  @override
-  State<_SoundWaveVisualization> createState() =>
-      _SoundWaveVisualizationState();
-}
-
-class _SoundWaveVisualizationState extends State<_SoundWaveVisualization>
-    with TickerProviderStateMixin {
-  late AnimationController _animationController;
-  List<double> _barHeights = List.generate(30, (index) => 0.3);
-
-  @override
-  void initState() {
-    super.initState();
-    _animationController = AnimationController(
-      duration: const Duration(milliseconds: 300),
-      vsync: this,
-    )..repeat();
-
-    // Update bar heights periodically when recording and not paused
-    if (widget.isRecording && !widget.isPaused) {
-      _updateBarHeights();
-    }
-  }
-
-  @override
-  void didUpdateWidget(covariant _SoundWaveVisualization oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    // Check both recording and paused states
-    if (oldWidget.isRecording != widget.isRecording ||
-        oldWidget.isPaused != widget.isPaused) {
-      if (widget.isRecording && !widget.isPaused) {
-        _updateBarHeights();
-      } else {
-        // Reset to default heights when not recording or paused
-        setState(() {
-          _barHeights = List.generate(30, (index) => 0.3);
-        });
-      }
-    }
-  }
-
-  void _updateBarHeights() {
-    // Only update if recording and not paused
-    if (!widget.isRecording || widget.isPaused) return;
-
-    setState(() {
-      // Generate random heights for sound wave effect
-      _barHeights = List.generate(
-        30,
-        (index) =>
-            0.2 +
-            (0.8 *
-                (0.5 +
-                    0.5 *
-                        sin(
-                          index + DateTime.now().millisecondsSinceEpoch / 200,
-                        ))),
-      );
-    });
-
-    // Schedule next update
-    Future.delayed(const Duration(milliseconds: 100), () {
-      if (widget.isRecording && !widget.isPaused && mounted) {
-        _updateBarHeights();
-      }
-    });
-  }
-
-  double sin(double value) {
-    return (value % (2 * 3.14159)).abs() < 3.14159
-        ? (value % (2 * 3.14159))
-        : (2 * 3.14159 - (value % (2 * 3.14159)));
-  }
-
-  @override
-  void dispose() {
-    _animationController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        // Calculate how many bars we can fit based on available width
-        final barCount = (constraints.maxWidth / 4).floor().clamp(10, 50);
-        return Center(
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: List.generate(barCount, (index) {
-              // Scale the index to match our pre-generated bar heights
-              final scaledIndex = (index * 30 / barCount).floor();
-              return Container(
-                width: 3,
-                height: 30 * _barHeights[scaledIndex],
-                margin: const EdgeInsets.symmetric(horizontal: 1),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              );
-            }),
-          ),
-        );
-      },
-    );
-  }
-}
-
 class CommentsList extends StatelessWidget {
   final String postId;
   final ScrollController controller;
@@ -514,12 +287,7 @@ class CommentsList extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const CircleAvatar(
-                    radius: 12,
-                    backgroundColor: AppColors.primaryBlue,
-                    child: Icon(Icons.person, size: 14, color: Colors.white),
-                  ),
-                  const SizedBox(width: 10),
+
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -534,13 +302,56 @@ class CommentsList extends StatelessWidget {
                                   Row(
                                     children: [
                                       Expanded(
-                                        child: Text(
-                                          c.authorName ?? 'Unknown',
-                                          style: const TextStyle(
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.w600,
-                                            color: AppColors.textPrimary,
-                                          ),
+                                        child: Row(
+                                          children: [
+                                            GestureDetector(
+                                              onTap: () {
+                                                // Navigate to user profile when avatar is tapped
+                                                NavigationService.navigateToUserProfile(
+                                                  context,
+                                                  userId: c.authorId ?? '',
+                                                  userName: c.authorName ?? 'Unknown',
+                                                  userRole: '',
+                                                  userSchool: '',
+                                                  followerCount: 0,
+                                                  followingCount: 0,
+                                                  postCount: 0,
+                                                  commentCount: 0,
+                                                );
+                                              },
+                                              child: const CircleAvatar(
+                                                radius: 12,
+                                                backgroundColor: AppColors.primaryBlue,
+                                                child: Icon(Icons.person, size: 14, color: Colors.white),
+                                              ),
+                                            ),
+                                            const SizedBox(width: 8),
+                                            GestureDetector(
+                                              onTap: () {
+                                                // Navigate to user profile when name is tapped
+                                                NavigationService.navigateToUserProfile(
+                                                  context,
+                                                  userId: c.authorId ?? '',
+                                                  userName:
+                                                      c.authorName ?? 'Unknown',
+                                                  userRole: '',
+                                                  userSchool: '',
+                                                  followerCount: 0,
+                                                  followingCount: 0,
+                                                  postCount: 0,
+                                                  commentCount: 0,
+                                                );
+                                              },
+                                              child: Text(
+                                                c.authorName ?? 'Unknown',
+                                                style: const TextStyle(
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.w600,
+                                                  color: AppColors.textPrimary,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
                                         ),
                                       ),
                                       // Delete button for comments (only show if user is the author)
@@ -560,11 +371,14 @@ class CommentsList extends StatelessWidget {
                                     ],
                                   ),
                                   const SizedBox(height: 4),
-                                  Text(
-                                    c.text,
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      color: AppColors.textPrimary,
+                                  Padding(
+                                    padding: const EdgeInsets.only(left: 16.0),
+                                    child: Text(
+                                      c.text,
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        color: AppColors.textPrimary,
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -583,7 +397,10 @@ class CommentsList extends StatelessWidget {
                           ],
                         ),
                         const SizedBox(height: 8),
-                        RepliesSection(postId: postId, commentId: c.id),
+                        Padding(
+                          padding: const EdgeInsets.only(left: 16.0),
+                          child: RepliesSection(postId: postId, commentId: c.id),
+                        ),
                       ],
                     ),
                   ),
@@ -686,16 +503,16 @@ class _RepliesSectionState extends State<RepliesSection> {
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const CircleAvatar(
-                            radius: 10,
-                            backgroundColor: AppColors.primaryBlue,
-                            child: Icon(
-                              Icons.person,
-                              size: 12,
-                              color: Colors.white,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
+                          // const CircleAvatar(
+                          //   radius: 10,
+                          //   backgroundColor: AppColors.primaryBlue,
+                          //   child: Icon(
+                          //     Icons.person,
+                          //     size: 12,
+                          //     color: Colors.white,
+                          //   ),
+                          // ),
+                          // const SizedBox(width: 8),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -703,13 +520,27 @@ class _RepliesSectionState extends State<RepliesSection> {
                                 Row(
                                   children: [
                                     Expanded(
-                                      child: Text(
-                                        r.authorName ?? 'Unknown',
-                                        style: const TextStyle(
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w600,
-                                          color: AppColors.textPrimary,
-                                        ),
+                                      child: Row(
+                                        children: [
+                                          const CircleAvatar(
+                                            radius: 10,
+                                            backgroundColor: AppColors.primaryBlue,
+                                            child: Icon(
+                                              Icons.person,
+                                              size: 12,
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Text(
+                                            r.authorName ?? 'Unknown',
+                                            style: const TextStyle(
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.w600,
+                                              color: AppColors.textPrimary,
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ),
                                     // Delete button for replies (only show if user is the author)
@@ -726,11 +557,14 @@ class _RepliesSectionState extends State<RepliesSection> {
                                   ],
                                 ),
                                 const SizedBox(height: 2),
-                                Text(
-                                  r.text,
-                                  style: const TextStyle(
-                                    fontSize: 11,
-                                    color: AppColors.textPrimary,
+                                Padding(
+                                  padding: const EdgeInsets.only(left: 8.0),
+                                  child: Text(
+                                    r.text,
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      color: AppColors.textPrimary,
+                                    ),
                                   ),
                                 ),
                               ],
