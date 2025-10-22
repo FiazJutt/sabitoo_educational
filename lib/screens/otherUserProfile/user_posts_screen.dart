@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:sabitoo/Widgets/my_cards.dart';
-import 'package:sabitoo/screens/market_place/widgets/mp_custom_app_bar.dart';
+import 'package:sabitoo/Widgets/custom_app_bar.dart';
 import 'package:sabitoo/screens/home/widgets/post_content.dart';
 import 'package:sabitoo/models/post.dart';
 import 'package:sabitoo/core/constants/app_colors.dart';
 
-class UserPostsScreen extends StatelessWidget {
+class OtherUserPostsScreen extends StatelessWidget {
   final String userName;
   final List<Post> posts;
 
-  const UserPostsScreen({
+  const OtherUserPostsScreen({
     super.key,
     required this.userName,
     required this.posts,
@@ -18,7 +18,7 @@ class UserPostsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: MpCustomAppBar(title: '$userName\'s Posts'),
+      appBar: CustomAppBar(title: '$userName\'s Posts'),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
         child: Column(

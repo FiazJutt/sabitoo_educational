@@ -1,0 +1,196 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_database/firebase_database.dart';
+import 'package:flutter/foundation.dart';
+import 'package:sabitoo/providers/follow_provider.dart';
+import 'package:sabitoo/providers/post_provider.dart';
+
+class UserProfileProvider with ChangeNotifier {
+  String? _userId;
+  String? _userName;
+  String? _userRole;
+  String? _userSchool;
+  String? _userPhotoUrl;
+  int _followerCount = 0;
+  int _followingCount = 0;
+  int _postCount = 0;
+  bool _isLoading = false;
+  String? _error;
+  bool _isFollowing = false; // Track if current user is following this profile
+
+  // Getters
+  String? get userId => _userId;
+  String? get userName => _userName;
+  String? get userRole => _userRole;
+  String? get userSchool => _userSchool;
+  String? get userPhotoUrl => _userPhotoUrl;
+  int get followerCount => _followerCount;
+  int get followingCount => _followingCount;
+  int get postCount => _postCount;
+  bool get isLoading => _isLoading;
+  String? get error => _error;
+  bool get isFollowing => _isFollowing;
+
+  // Load current user profile data
+  Future<void> loadCurrentUserProfile() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      _error = 'User not authenticated';
+      notifyListeners();
+      return;
+    }
+
+    await loadUserProfile(user.uid);
+    _isFollowing = false; // Can't follow yourself
+    notifyListeners();
+  }
+
+  // Load any user profile data
+  Future<void> loadUserProfile(String userId) async {
+    _isLoading = true;
+    _error = null;
+    notifyListeners();
+
+    try {
+      // Fetch user metadata
+      final userData = await _fetchUserMetadata(userId);
+
+      // Fetch counts
+      final followProvider = FollowProvider();
+      final postProvider = PostProvider();
+
+      final followerCount = await followProvider.getFollowerCount(userId);
+      final followingCount = await followProvider.getFollowingCount(userId);
+      final posts = await postProvider.fetchPostsByUser(userId);
+
+      // Check if current user is following this profile
+      final currentUser = FirebaseAuth.instance.currentUser;
+      bool isFollowing = false;
+      if (currentUser != null && currentUser.uid != userId) {
+        // Temporarily set the current user in FirebaseAuth to check follow status
+        isFollowing = await followProvider.isFollowing(userId);
+      }
+
+      // Update state
+      _userId = userId;
+      _userName = userData['name'];
+      _userRole = userData['role'];
+      _userSchool = userData['school'];
+      _userPhotoUrl = userData['photoUrl'];
+      _followerCount = followerCount;
+      _followingCount = followingCount;
+      _postCount = posts.length;
+      _isFollowing = isFollowing;
+    } catch (e) {
+      _error = e.toString();
+      print('Error loading user profile: $e');
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  // Fetch user metadata from Firebase
+  Future<Map<String, dynamic>> _fetchUserMetadata(String userId) async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return {};
+
+    try {
+      // Try fetch additional author meta from RTDB saved during signup
+      // Path aligns with AuthService: UsersData/UserAuthData/{emailKey}
+      String emailKey = (user.email ?? user.uid).replaceAll('.', '_');
+      final userSnap = await FirebaseDatabase.instance
+          .ref('UsersData')
+          .child('UserAuthData')
+          .child(emailKey)
+          .get();
+
+      String? role;
+      String? school;
+      String? name = user.displayName;
+      String? photoUrl = user.photoURL;
+
+      if (userSnap.exists) {
+        final m = (userSnap.value as Map?) ?? {};
+        role = m['role']?.toString();
+        school = m['school']?.toString();
+        name = m['name']?.toString() ?? name;
+      }
+
+      // Also check UsersByUid for consistency
+      final uidSnap = await FirebaseDatabase.instance
+          .ref('UsersData')
+          .child('UsersByUid')
+          .child(userId)
+          .get();
+
+      if (uidSnap.exists) {
+        final m = (uidSnap.value as Map?) ?? {};
+        role = m['role']?.toString() ?? role;
+        school = m['school']?.toString() ?? school;
+        name = m['name']?.toString() ?? name;
+        photoUrl = m['photoUrl']?.toString() ?? photoUrl;
+      }
+
+      return {
+        'name': name,
+        'role': role,
+        'school': school,
+        'photoUrl': photoUrl,
+      };
+    } catch (e) {
+      print('Error fetching user metadata: $e');
+      return {
+        'name': user.displayName,
+        'role': null,
+        'school': null,
+        'photoUrl': user.photoURL,
+      };
+    }
+  }
+
+  // Toggle follow status
+  Future<void> toggleFollow() async {
+    final currentUser = FirebaseAuth.instance.currentUser;
+    if (currentUser == null || _userId == null) return;
+
+    try {
+      final followProvider = FollowProvider();
+
+      if (_isFollowing) {
+        await followProvider.unfollowUser(_userId!);
+        _followerCount--;
+      } else {
+        await followProvider.followUser(_userId!);
+        _followerCount++;
+      }
+
+      _isFollowing = !_isFollowing;
+      notifyListeners();
+    } catch (e) {
+      print('Error toggling follow status: $e');
+    }
+  }
+
+  // Refresh profile data
+  Future<void> refresh() async {
+    if (_userId != null) {
+      await loadUserProfile(_userId!);
+    }
+  }
+
+  // Clear profile data
+  void clear() {
+    _userId = null;
+    _userName = null;
+    _userRole = null;
+    _userSchool = null;
+    _userPhotoUrl = null;
+    _followerCount = 0;
+    _followingCount = 0;
+    _postCount = 0;
+    _isLoading = false;
+    _error = null;
+    _isFollowing = false;
+    notifyListeners();
+  }
+}

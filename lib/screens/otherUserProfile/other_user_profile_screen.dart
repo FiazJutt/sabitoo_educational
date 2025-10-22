@@ -1,22 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:sabitoo/Widgets/my_cards.dart';
-import 'package:sabitoo/screens/market_place/widgets/mp_custom_app_bar.dart';
-import 'package:sabitoo/screens/profile/user_posts_screen.dart';
+import 'package:sabitoo/Widgets/custom_app_bar.dart';
 import 'package:sabitoo/screens/home/widgets/post_content.dart';
 import 'package:sabitoo/core/constants/app_colors.dart';
 import 'package:provider/provider.dart';
 import 'package:sabitoo/providers/post_provider.dart';
 import 'package:sabitoo/models/post.dart';
+import 'package:sabitoo/screens/otherUserProfile/user_posts_screen.dart';
+import 'package:sabitoo/providers/follow_provider.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+
+import '../../Widgets/tags.dart';
+import '../home/widgets/post_share_dialog.dart';
 
 class OtherUserProfileScreen extends StatefulWidget {
   final String userName;
   final String userRole;
   final String userSchool;
   final String userId;
-  final int followerCount;
-  final int followingCount;
-  final int postCount;
-  final int commentCount;
+  final List<String> goodAtSubjects; // New property
+  final List<String> needHelpSubjects; // New property
+  final List<String> teachingSubjects; // For teachers
+  final List<String> ptaActivities; // For PTA
 
   const OtherUserProfileScreen({
     super.key,
@@ -24,10 +29,10 @@ class OtherUserProfileScreen extends StatefulWidget {
     required this.userRole,
     required this.userSchool,
     required this.userId,
-    required this.followerCount,
-    required this.followingCount,
-    required this.postCount,
-    required this.commentCount,
+    required this.goodAtSubjects,
+    required this.needHelpSubjects,
+    required this.teachingSubjects,
+    required this.ptaActivities,
   });
 
   @override
@@ -37,11 +42,34 @@ class OtherUserProfileScreen extends StatefulWidget {
 class _OtherUserProfileScreenState extends State<OtherUserProfileScreen> {
   List<Post> _userPosts = [];
   bool _isLoadingPosts = true;
+  bool _isFollowing = false;
+  int _followerCount = 0;
+  int _followingCount = 0;
 
   @override
   void initState() {
     super.initState();
     _fetchUserPosts();
+    _loadFollowData();
+  }
+
+  Future<void> _loadFollowData() async {
+    final followProvider = context.read<FollowProvider>();
+
+    // Load initial follow status
+    final isFollowing = await followProvider.isFollowing(widget.userId);
+
+    // Load follower and following counts for the profile user (not current user)
+    final followerCount = await followProvider.getFollowerCount(widget.userId);
+    final followingCount = await followProvider.getFollowingCount(
+      widget.userId,
+    );
+
+    setState(() {
+      _isFollowing = isFollowing;
+      _followerCount = followerCount;
+      _followingCount = followingCount;
+    });
   }
 
   Future<void> _fetchUserPosts() async {
@@ -59,10 +87,52 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen> {
     }
   }
 
+  Future<void> _toggleFollow() async {
+    final followProvider = context.read<FollowProvider>();
+    final currentUser = FirebaseAuth.instance.currentUser;
+
+    if (currentUser == null) {
+      // Handle unauthenticated user
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('You need to be logged in to follow users'),
+        ),
+      );
+      return;
+    }
+
+    if (currentUser.uid == widget.userId) {
+      // Prevent users from following themselves
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('You cannot follow yourself')),
+      );
+      return;
+    }
+
+    try {
+      if (_isFollowing) {
+        await followProvider.unfollowUser(widget.userId);
+      } else {
+        await followProvider.followUser(widget.userId);
+      }
+
+      // Refresh the follow data
+      await _loadFollowData();
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Failed to ${_isFollowing ? 'unfollow' : 'follow'} user: $e',
+          ),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: MpCustomAppBar(title: 'User Profile'),
+      appBar: CustomAppBar(title: 'User Profile'),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -87,18 +157,43 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Text(
-                    widget.userRole,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.grey,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    widget.userSchool,
-                    style: const TextStyle(fontSize: 14, color: Colors.grey),
+                  Column(
+                    children: [
+                      Material(
+                        color: AppColors.subjectChipBg,
+                        borderRadius: BorderRadius.circular(50),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 1,
+                          ),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(50),
+                            border: Border.all(
+                              color: AppColors.subjectChipBorder,
+                              width: 1,
+                            ),
+                          ),
+                          child: Text(
+                            widget.userRole,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.grey,
+                            ),
+                          ),
+                        ),
+                      ),
+
+                      const SizedBox(height: 4),
+                      Text(
+                        widget.userSchool,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          color: Colors.grey,
+                        ),
+                      ),
+                    ],
                   ),
 
                   // Show followers and following instead of member since date
@@ -106,11 +201,11 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
                       _UserInfoItem(
-                        value: widget.followerCount.toString(),
+                        value: _followerCount.toString(),
                         label: 'Followers',
                       ),
                       _UserInfoItem(
-                        value: widget.followingCount.toString(),
+                        value: _followingCount.toString(),
                         label: 'Following',
                       ),
                     ],
@@ -120,22 +215,27 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
                       ElevatedButton.icon(
-                        onPressed: () {
-                          // TODO: Implement follow functionality
-                        },
+                        onPressed: _toggleFollow,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primaryBlue,
+                          backgroundColor: _isFollowing
+                              ? Colors.grey
+                              : AppColors.primaryBlue,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(20),
                           ),
                         ),
-                        icon: const Icon(
-                          Icons.person_add_alt_outlined,
+                        icon: Icon(
+                          _isFollowing
+                              ? Icons.person_remove_outlined
+                              : Icons.person_add_alt_outlined,
                           color: Colors.white,
                         ),
-                        label: const Text(
-                          'Follow',
-                          style: TextStyle(color: Colors.white, fontSize: 14),
+                        label: Text(
+                          _isFollowing ? 'Unfollow' : 'Follow',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 14,
+                          ),
                         ),
                       ),
                       ElevatedButton.icon(
@@ -177,21 +277,38 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen> {
                   children: [
                     const Text(
                       'Academic Information',
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     const SizedBox(height: 16),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
-                      children: [
-                        _StatItem(
-                          value: widget.postCount.toString(),
-                          label: 'Posts',
-                        ),
-                        _StatItem(
-                          value: widget.commentCount.toString(),
-                          label: 'Comments',
-                        ),
-                      ],
+                    const Text(
+                      'Good at Subjects:',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    buildTags(
+                      widget.goodAtSubjects,
+                      Color(0XFF008D34),
+                      Color(0XFF008D34),
+                    ),
+                    const SizedBox(height: 16),
+                    const Text(
+                      'Need Help in Subjects:',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    buildTags(
+                      widget.needHelpSubjects,
+                      Color(0XFF9A3412),
+                      Color(0XFF9A3412),
                     ),
                   ],
                 ),
@@ -203,22 +320,17 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      'Academic Information',
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                      'Subjects Teaching',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     const SizedBox(height: 16),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
-                      children: [
-                        _StatItem(
-                          value: widget.postCount.toString(),
-                          label: 'Posts',
-                        ),
-                        _StatItem(
-                          value: widget.commentCount.toString(),
-                          label: 'Comments',
-                        ),
-                      ],
+                    buildTags(
+                      widget.teachingSubjects,
+                      Color(0XFF008D34),
+                      Color(0XFF008D34),
                     ),
                   ],
                 ),
@@ -230,22 +342,17 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      'Academic Information',
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                      'PTA Activities',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     const SizedBox(height: 16),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
-                      children: [
-                        _StatItem(
-                          value: widget.postCount.toString(),
-                          label: 'Posts',
-                        ),
-                        _StatItem(
-                          value: widget.commentCount.toString(),
-                          label: 'Comments',
-                        ),
-                      ],
+                    buildTags(
+                      widget.ptaActivities,
+                      Color(0XFF008D34),
+                      Color(0XFF008D34),
                     ),
                   ],
                 ),
@@ -279,11 +386,28 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen> {
                         children: [
                           PostContent(
                             authorName: post.authorName ?? widget.userName,
+                            authorRole: post.authorRole,
+                            authorSchool: post.authorSchool,
                             subjectChip: post.subject,
                             content: post.content,
                             timestamp: _formatTimestamp(post.createdAt),
                             postId: post.id,
                             authorId: post.authorId,
+                            upvotes: context.watch<PostProvider>().upvotesFor(
+                              post.id,
+                            ),
+                            downvotes: context
+                                .watch<PostProvider>()
+                                .downvotesFor(post.id),
+                            comments:
+                                0, // We'll let the widget fetch the actual comment count
+                            onShare: () async {
+                              // Fetch and show real user contacts
+                              final selected = await PostShareDialog.show(
+                                context,
+                              );
+                              // TODO: handle sending the post to selected contacts
+                            },
                             showProfileElements:
                                 false, // Hide profile elements for profile screen
                           ),
@@ -300,7 +424,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen> {
                     }).toList(),
                     const SizedBox(height: 16),
                     // Show "View All Posts" button if user has more than 2 posts
-                    if (widget.postCount > 2)
+                    if (_userPosts.length > 2)
                       Center(
                         child: OutlinedButton(
                           onPressed: () {
@@ -308,7 +432,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen> {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => UserPostsScreen(
+                                builder: (context) => OtherUserPostsScreen(
                                   userName: widget.userName,
                                   posts: _userPosts, // Pass actual posts
                                 ),
