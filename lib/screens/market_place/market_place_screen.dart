@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:sabitoo/screens/market_place/widgets/mp_custom_app_bar.dart';
 import 'package:sabitoo/screens/market_place/widgets/mp_badge_card.dart';
 import 'package:sabitoo/screens/market_place/widgets/payment_method_dialog.dart';
 import 'package:easy_localization/easy_localization.dart';
+
+import '../../Widgets/custom_app_bar.dart';
 
 class MarketPlaceScreen extends StatefulWidget {
   const MarketPlaceScreen({super.key});
@@ -75,7 +76,8 @@ class _MarketPlaceScreenState extends State<MarketPlaceScreen> {
     final second = _secondCardConfig((_userRole ?? '').toLowerCase());
 
     return Scaffold(
-      appBar: MpCustomAppBar(title: 'tab_marketplace'.tr()),
+      backgroundColor: Colors.white,
+      appBar: CustomAppBar(title: 'tab_marketplace'.tr()),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : SingleChildScrollView(
@@ -220,7 +222,7 @@ class _CardConfig {
 
 // import 'package:flutter/material.dart';
 // import 'package:google_fonts/google_fonts.dart';
-// import 'package:sabitoo/screens/market_place/widgets/mp_custom_app_bar.dart';
+// import 'package:sabitoo/screens/market_place/widgets/custom_app_bar.dart';
 //
 // class MarketPlaceScreen extends StatefulWidget {
 //   const MarketPlaceScreen({super.key});

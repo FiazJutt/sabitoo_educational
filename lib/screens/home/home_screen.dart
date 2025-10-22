@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:sabitoo/screens/home/widgets/post_share_dialog.dart';
 import 'package:sabitoo/screens/market_place/market_place_screen.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:sabitoo/screens/profile_screen/profile_screen.dart';
 import '../home/widgets/create_post_dialog.dart';
 import '../home/widgets/category_tabs_widget.dart';
 import '../home/widgets/bottom_navigation_widget.dart';
@@ -12,7 +14,6 @@ import 'home_backend.dart';
 import 'package:provider/provider.dart';
 import '../../providers/post_provider.dart';
 import 'widgets/post_card.dart';
-import '../profile/profile_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -39,8 +40,8 @@ class _HomeScreenState extends State<HomeScreen> {
     BottomNavItem(icon: Icons.home, label: 'tab_timeline'.tr()),
     BottomNavItem(icon: Icons.wallet, label: 'tab_marketplace'.tr()),
     const BottomNavItem(icon: Icons.add, label: 'Create', isCenterButton: true),
-    const BottomNavItem(icon: Icons.chat_outlined, label: 'Messages'),
-    const BottomNavItem(icon: Icons.person_outline, label: 'Profile'),
+    BottomNavItem(icon: Icons.chat_outlined, label: 'Messages'.tr()),
+    BottomNavItem(icon: Icons.person_outline, label: 'Profile'.tr()),
   ];
 
   @override
@@ -70,7 +71,7 @@ class _HomeScreenState extends State<HomeScreen> {
         case 3:
           return _placeholder('Messages');
         case 4:
-          return _placeholder('Profile');
+          return const ProfileScreen();
         default:
           return _buildTimelineBody();
       }
@@ -205,11 +206,14 @@ class _HomeScreenState extends State<HomeScreen> {
                       if ((meta?.school ?? p.authorSchool)?.isNotEmpty == true)
                         (meta?.school ?? p.authorSchool)!,
                     ].join(' · ');
+
                     return PostCard(
                       postId: p.id,
                       authorId: p.authorId,
                       authorName: meta?.name ?? p.authorName ?? 'Unknown',
                       authorSubtitle: subtitle.isEmpty ? null : subtitle,
+                      authorRole: (meta?.role ?? p.authorRole)!,
+                      authorSchool: (meta?.school ?? p.authorSchool)!,
                       subjectChip: p.subject,
                       content: p.content,
                       upvotes: provider.upvotesFor(p.id),

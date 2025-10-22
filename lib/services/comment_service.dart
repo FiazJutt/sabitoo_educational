@@ -11,12 +11,16 @@ class CommentViewModel {
   final String text;
   final String? authorName;
   final String? authorId; // Add authorId to check ownership
+  final String? authorRole;
+  final String? authorSchool;
 
   CommentViewModel({
     required this.id,
     required this.text,
     this.authorName,
     this.authorId,
+    this.authorRole,
+    this.authorSchool,
   });
 }
 
@@ -36,7 +40,9 @@ class CommentsRepository {
             id: key.toString(),
             text: (m['text'] ?? '').toString(),
             authorName: m['authorName']?.toString(),
-            authorId: m['authorId']?.toString(), // Include authorId
+            authorId: m['authorId']?.toString(),
+            authorRole: m['authorRole']?.toString(),
+            authorSchool: m['authorSchool']?.toString(),
           ),
         );
       });
@@ -72,7 +78,9 @@ class CommentsRepository {
             id: key.toString(),
             text: (m['text'] ?? '').toString(),
             authorName: m['authorName']?.toString(),
-            authorId: m['authorId']?.toString(), // Include authorId
+            authorId: m['authorId']?.toString(),
+            authorRole: m['authorRole']?.toString(),
+            authorSchool: m['authorSchool']?.toString(),
           ),
         );
       });
@@ -91,11 +99,32 @@ class CommentsRepository {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) throw Exception('Not authenticated');
 
+    // Try to fetch user role and school
+    String? role;
+    String? school;
+    try {
+      String emailKey = (user.email ?? user.uid).replaceAll('.', '_');
+      final userSnap = await FirebaseDatabase.instance
+          .ref('UsersData')
+          .child('UserAuthData')
+          .child(emailKey)
+          .get();
+      if (userSnap.exists) {
+        final m = (userSnap.value as Map?) ?? {};
+        role = m['role']?.toString();
+        school = m['school']?.toString();
+      }
+    } catch (e) {
+      print('Error fetching user data for comment: $e');
+    }
+
     final ref = FirebaseUtils.commentsRef(postId);
     final push = ref.push();
     await push.set({
       'authorId': user.uid,
       'authorName': user.displayName,
+      'authorRole': role,
+      'authorSchool': school,
       'text': text,
       'createdAt': ServerValue.timestamp,
     });
@@ -109,11 +138,32 @@ class CommentsRepository {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) throw Exception('Not authenticated');
 
+    // Try to fetch user role and school
+    String? role;
+    String? school;
+    try {
+      String emailKey = (user.email ?? user.uid).replaceAll('.', '_');
+      final userSnap = await FirebaseDatabase.instance
+          .ref('UsersData')
+          .child('UserAuthData')
+          .child(emailKey)
+          .get();
+      if (userSnap.exists) {
+        final m = (userSnap.value as Map?) ?? {};
+        role = m['role']?.toString();
+        school = m['school']?.toString();
+      }
+    } catch (e) {
+      print('Error fetching user data for reply: $e');
+    }
+
     final ref = FirebaseUtils.repliesRef(postId, commentId);
     final push = ref.push();
     await push.set({
       'authorId': user.uid,
       'authorName': user.displayName,
+      'authorRole': role,
+      'authorSchool': school,
       'text': text,
       'createdAt': ServerValue.timestamp,
     });

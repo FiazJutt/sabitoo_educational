@@ -11,7 +11,9 @@ import '../../../services/comment_service.dart';
 
 class PostCard extends StatelessWidget {
   final String authorName;
-  final String? authorSubtitle; // school name
+  final String? authorSubtitle; // school name and role combined
+  final String? authorRole;
+  final String? authorSchool;
   final String subjectChip;
   final String content;
   final String? postId;
@@ -32,6 +34,8 @@ class PostCard extends StatelessWidget {
     this.postId,
     this.authorId, // Add authorId parameter
     this.authorSubtitle,
+    this.authorRole,
+    this.authorSchool,
     this.upvotes,
     this.downvotes,
     this.comments,
@@ -47,6 +51,8 @@ class PostCard extends StatelessWidget {
       child: PostContent(
         authorName: authorName,
         authorSubtitle: authorSubtitle,
+        authorRole: authorRole,
+        authorSchool: authorSchool,
         subjectChip: subjectChip,
         content: content,
         postId: postId,

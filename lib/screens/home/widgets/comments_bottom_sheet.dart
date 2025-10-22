@@ -287,7 +287,6 @@ class CommentsList extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -307,39 +306,39 @@ class CommentsList extends StatelessWidget {
                                             GestureDetector(
                                               onTap: () {
                                                 // Navigate to user profile when avatar is tapped
-                                                NavigationService.navigateToUserProfile(
+                                                NavigationService.navigateToOtherUserProfile(
                                                   context,
                                                   userId: c.authorId ?? '',
-                                                  userName: c.authorName ?? 'Unknown',
-                                                  userRole: '',
-                                                  userSchool: '',
-                                                  followerCount: 0,
-                                                  followingCount: 0,
-                                                  postCount: 0,
-                                                  commentCount: 0,
+                                                  userName:
+                                                      c.authorName ?? 'Unknown',
+                                                  userRole: c.authorRole ?? '',
+                                                  userSchool:
+                                                      c.authorSchool ?? '',
                                                 );
                                               },
                                               child: const CircleAvatar(
                                                 radius: 12,
-                                                backgroundColor: AppColors.primaryBlue,
-                                                child: Icon(Icons.person, size: 14, color: Colors.white),
+                                                backgroundColor:
+                                                    AppColors.primaryBlue,
+                                                child: Icon(
+                                                  Icons.person,
+                                                  size: 14,
+                                                  color: Colors.white,
+                                                ),
                                               ),
                                             ),
                                             const SizedBox(width: 8),
                                             GestureDetector(
                                               onTap: () {
                                                 // Navigate to user profile when name is tapped
-                                                NavigationService.navigateToUserProfile(
+                                                NavigationService.navigateToOtherUserProfile(
                                                   context,
                                                   userId: c.authorId ?? '',
                                                   userName:
                                                       c.authorName ?? 'Unknown',
-                                                  userRole: '',
-                                                  userSchool: '',
-                                                  followerCount: 0,
-                                                  followingCount: 0,
-                                                  postCount: 0,
-                                                  commentCount: 0,
+                                                  userRole: c.authorRole ?? '',
+                                                  userSchool:
+                                                      c.authorSchool ?? '',
                                                 );
                                               },
                                               child: Text(
@@ -399,7 +398,10 @@ class CommentsList extends StatelessWidget {
                         const SizedBox(height: 8),
                         Padding(
                           padding: const EdgeInsets.only(left: 16.0),
-                          child: RepliesSection(postId: postId, commentId: c.id),
+                          child: RepliesSection(
+                            postId: postId,
+                            commentId: c.id,
+                          ),
                         ),
                       ],
                     ),
@@ -524,7 +526,8 @@ class _RepliesSectionState extends State<RepliesSection> {
                                         children: [
                                           const CircleAvatar(
                                             radius: 10,
-                                            backgroundColor: AppColors.primaryBlue,
+                                            backgroundColor:
+                                                AppColors.primaryBlue,
                                             child: Icon(
                                               Icons.person,
                                               size: 12,

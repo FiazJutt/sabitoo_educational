@@ -7,8 +7,10 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:provider/provider.dart';
 import 'providers/post_provider.dart';
 import 'providers/payment_provider.dart';
+import 'providers/follow_provider.dart';
+import 'providers/user_profile_provider.dart';
 
-void main() async{
+void main() async {
   /// initialize the Easy Localization Package for Translation
   WidgetsFlutterBinding.ensureInitialized();
   await EasyLocalization.ensureInitialized();
@@ -24,16 +26,15 @@ void main() async{
 
   /// initialize Firabase
   // WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
-
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => PostProvider()),
         ChangeNotifierProvider(create: (_) => PaymentProvider()),
+        ChangeNotifierProvider(create: (_) => FollowProvider()),
+        ChangeNotifierProvider(create: (_) => UserProfileProvider()),
       ],
       child: EasyLocalization(
         supportedLocales: const [Locale('en'), Locale('fr')],

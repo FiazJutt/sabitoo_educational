@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-class MpCustomAppBar extends StatelessWidget implements PreferredSizeWidget {
+class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   final Widget? leading;
   final Color? backgroundColor;
@@ -9,7 +9,7 @@ class MpCustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final double? elevation;
   final bool automaticallyImplyLeading;
 
-  const MpCustomAppBar({
+  const CustomAppBar({
     super.key,
     required this.title,
     this.leading,

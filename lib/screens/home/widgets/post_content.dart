@@ -5,12 +5,15 @@ import 'package:sabitoo/screens/home/widgets/comments_bottom_sheet.dart';
 import 'package:sabitoo/screens/home/widgets/report_dialog.dart';
 import 'package:provider/provider.dart';
 import 'package:sabitoo/services/navigation_service.dart';
-import '../../../providers/post_provider.dart';
+import 'package:sabitoo/providers/post_provider.dart';
+import 'package:sabitoo/providers/follow_provider.dart';
 import '../../../services/comment_service.dart';
 
 class PostContent extends StatelessWidget {
   final String authorName;
   final String? authorSubtitle; // school name
+  final String? authorRole;
+  final String? authorSchool;
   final String subjectChip;
   final String content;
   final String? postId;
@@ -22,9 +25,9 @@ class PostContent extends StatelessWidget {
   final VoidCallback? onShare;
   final VoidCallback? onSave;
   final VoidCallback? onFollow;
-  final String? timestamp; // For profile screen display
+  final String? timestamp; // For otherUserProfile screen display
   final bool
-  showProfileElements; // Whether to show profile image, name, and follow button
+  showProfileElements; // Whether to show otherUserProfile image, name, and follow button
 
   const PostContent({
     super.key,
@@ -34,6 +37,8 @@ class PostContent extends StatelessWidget {
     this.postId,
     this.authorId, // Add authorId parameter
     this.authorSubtitle,
+    this.authorRole,
+    this.authorSchool,
     this.upvotes,
     this.downvotes,
     this.comments,
@@ -42,7 +47,8 @@ class PostContent extends StatelessWidget {
     this.onSave,
     this.onFollow,
     this.timestamp,
-    this.showProfileElements = true, // Default to showing profile elements
+    this.showProfileElements =
+        true, // Default to showing otherUserProfile elements
   });
 
   @override
@@ -66,7 +72,7 @@ class PostContent extends StatelessWidget {
     final isPostAuthor = currentUser != null && authorId == currentUser.uid;
 
     return Container(
-      // Use the specified container style when not showing profile elements (for profile screen)
+      // Use the specified container style when not showing otherUserProfile elements (for otherUserProfile screen)
       decoration: showProfileElements
           ? const BoxDecoration()
           : BoxDecoration(
@@ -98,16 +104,12 @@ class PostContent extends StatelessWidget {
                   onTap: authorId != null
                       ? () {
                           // Navigate to user profile when avatar is tapped
-                          NavigationService.navigateToUserProfile(
+                          NavigationService.navigateToOtherUserProfile(
                             context,
                             userId: authorId!,
                             userName: authorName,
-                            userRole: authorSubtitle ?? '',
-                            userSchool: '',
-                            followerCount: 0,
-                            followingCount: 0,
-                            postCount: 0,
-                            commentCount: 0,
+                            userRole: authorRole ?? '',
+                            userSchool: authorSchool ?? '',
                           );
                         }
                       : null,
@@ -144,16 +146,12 @@ class PostContent extends StatelessWidget {
                               onTap: authorId != null
                                   ? () {
                                       // Navigate to user profile when name is tapped
-                                      NavigationService.navigateToUserProfile(
+                                      NavigationService.navigateToOtherUserProfile(
                                         context,
                                         userId: authorId!,
                                         userName: authorName,
-                                        userRole: authorSubtitle ?? '',
-                                        userSchool: '',
-                                        followerCount: 0,
-                                        followingCount: 0,
-                                        postCount: 0,
-                                        commentCount: 0,
+                                        userRole: authorRole ?? '',
+                                        userSchool: authorSchool ?? '',
                                       );
                                     }
                                   : null,
@@ -169,27 +167,48 @@ class PostContent extends StatelessWidget {
                           ),
 
                           //# Follow button
-                          GestureDetector(
-                            onTap: onFollow,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.primaryBlue,
-                                borderRadius: BorderRadius.circular(50),
-                              ),
-                              child: const Text(
-                                'FOLLOW',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
+                          if (authorId != null &&
+                              currentUser != null &&
+                              authorId != currentUser.uid)
+                            Consumer<FollowProvider>(
+                              builder: (context, followProvider, child) {
+                                return FutureBuilder<bool>(
+                                  future: followProvider.isFollowing(authorId!),
+                                  builder: (context, snapshot) {
+                                    final isFollowing = snapshot.data ?? false;
+                                    return GestureDetector(
+                                      onTap: () => _toggleFollow(
+                                        context,
+                                        followProvider,
+                                        isFollowing,
+                                      ),
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 10,
+                                          vertical: 4,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: isFollowing
+                                              ? Colors.grey
+                                              : AppColors.primaryBlue,
+                                          borderRadius: BorderRadius.circular(
+                                            50,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          isFollowing ? 'FOLLOWING' : 'FOLLOW',
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                );
+                              },
                             ),
-                          ),
                         ],
                       ),
 
@@ -294,99 +313,117 @@ class PostContent extends StatelessWidget {
             ),
           ),
 
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
 
-          const Divider(
-            height: 1,
-            color: AppColors.borderGray,
-            thickness: 0.5,
-          ),
+          const Divider(height: 1, color: AppColors.borderGray, thickness: 0.5),
 
-          const SizedBox(height: 8),
+          // const SizedBox(height: 8),
 
           // Bottom actions centered & constrained
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 0.0),
-            child: Row(
-              children: [
-                GestureDetector(
-                  onTap: postId == null ? null : () => _onUpvoteTap(context),
-                  child: _iconCount(
-                    icon: Icons.arrow_upward,
-                    count: upvotes,
-                    color: upvoteColor,
-                  ),
+          Row(
+            children: [
+              GestureDetector(
+                onTap: postId == null ? null : () => _onUpvoteTap(context),
+                child: _iconCount(
+                  icon: Icons.arrow_upward,
+                  count: upvotes,
+                  color: upvoteColor,
                 ),
-                const SizedBox(width: 2),
-                GestureDetector(
-                  onTap: postId == null ? null : () => _onDownvoteTap(context),
-                  child: _iconCount(
-                    icon: Icons.arrow_downward,
-                    count: downvotes,
-                    color: downvoteColor,
-                  ),
+              ),
+              const SizedBox(width: 2),
+              GestureDetector(
+                onTap: postId == null ? null : () => _onDownvoteTap(context),
+                child: _iconCount(
+                  icon: Icons.arrow_downward,
+                  count: downvotes,
+                  color: downvoteColor,
                 ),
-                const SizedBox(width: 4),
-                GestureDetector(
-                  onTap: () {
-                    if ((postId ?? '').isNotEmpty) {
-                      CommentsBottomSheet.showForPost(context, postId!);
+              ),
+              const SizedBox(width: 4),
+              GestureDetector(
+                onTap: () {
+                  if ((postId ?? '').isNotEmpty) {
+                    CommentsBottomSheet.showForPost(context, postId!);
+                  }
+                },
+                child: FutureBuilder<int>(
+                  future: _getTotalCommentCount(context, postId),
+                  builder: (context, snapshot) {
+                    int commentCount = 0;
+                    if (snapshot.hasData) {
+                      commentCount = snapshot.data!;
+                    } else if (comments != null) {
+                      commentCount = comments!;
                     }
+                    return _iconCount(
+                      icon: Icons.mode_comment_outlined,
+                      count: commentCount,
+                    );
                   },
-                  child: FutureBuilder<int>(
-                    future: _getTotalCommentCount(context, postId),
-                    builder: (context, snapshot) {
-                      int commentCount = 0;
-                      if (snapshot.hasData) {
-                        commentCount = snapshot.data!;
-                      } else if (comments != null) {
-                        commentCount = comments!;
-                      }
-                      return _iconCount(
-                        icon: Icons.mode_comment_outlined,
-                        count: commentCount,
-                      );
-                    },
+                ),
+              ),
+              const Spacer(),
+              // Show delete button only if user is the post author
+              if (isPostAuthor && postId != null)
+                IconButton(
+                  icon: const Icon(Icons.delete, color: Colors.red, size: 16),
+                  onPressed: () => _confirmDeletePost(context),
+                ),
+              GestureDetector(
+                onTap: onShare,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  child: Icon(Icons.ios_share, size: 16, color: Colors.black),
+                ),
+              ),
+              const SizedBox(width: 6),
+              GestureDetector(
+                onTap: () => _showReportDialog(context),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  child: Icon(
+                    Icons.flag_outlined,
+                    size: 16,
+                    color: Colors.black,
                   ),
                 ),
-                const Spacer(),
-                // Show delete button only if user is the post author
-                if (isPostAuthor && postId != null)
-                  IconButton(
-                    icon: const Icon(Icons.delete, color: Colors.red, size: 16),
-                    onPressed: () => _confirmDeletePost(context),
-                  ),
-                GestureDetector(
-                  onTap: onShare,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
-                    child: Icon(Icons.ios_share, size: 16, color: Colors.black),
-                  ),
-                ),
-                const SizedBox(width: 6),
-                GestureDetector(
-                  onTap: () => _showReportDialog(context),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
-                    child: Icon(
-                      Icons.flag_outlined,
-                      size: 16,
-                      color: Colors.black,
-                    ),
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ],
       ),
     );
+  }
+
+  // Function to toggle follow status
+  void _toggleFollow(
+    BuildContext context,
+    FollowProvider followProvider,
+    bool isFollowing,
+  ) async {
+    if (authorId == null) return;
+
+    try {
+      if (isFollowing) {
+        await followProvider.unfollowUser(authorId!);
+      } else {
+        await followProvider.followUser(authorId!);
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Failed to ${isFollowing ? 'unfollow' : 'follow'} user: $e',
+          ),
+        ),
+      );
+    }
   }
 
   // Function to confirm and delete post
@@ -477,8 +514,8 @@ class PostContent extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       child: Row(
         children: [
-          Icon(icon, size: 16, color: color),
-          const SizedBox(width: 4),
+          Icon(icon, size: 18, color: color),
+          const SizedBox(width: 2),
           Text(
             (count ?? 0).toString(),
             style: TextStyle(

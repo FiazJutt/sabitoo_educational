@@ -22,6 +22,14 @@ class FirebaseUtils {
   static DatabaseReference postReportsRef(String postId) =>
       FirebaseDatabase.instance.ref('Admin/PostReports').child(postId);
 
+  // Followers: UsersData/Followers/{userId}/{followerId}
+  static DatabaseReference followersRef(String userId) =>
+      FirebaseDatabase.instance.ref('UsersData/Followers').child(userId);
+
+  // Following: UsersData/Following/{userId}/{followingId}
+  static DatabaseReference followingRef(String userId) =>
+      FirebaseDatabase.instance.ref('UsersData/Following').child(userId);
+
   static Future<String> create(
     DatabaseReference ref,
     Map<String, dynamic> data,

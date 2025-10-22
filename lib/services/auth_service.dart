@@ -8,7 +8,7 @@ class AuthService {
   final DatabaseReference _databaseRef =
   FirebaseDatabase.instance.ref('UsersData');
 
-  /// Get User Information like name, profile pic and email etc.
+  /// Get User Information like name, otherUserProfile pic and email etc.
   final userInfo = FirebaseAuth.instance.currentUser;
 
   /// Sign in with Email and Password
