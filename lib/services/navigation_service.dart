@@ -19,10 +19,6 @@ class NavigationService {
           userName: userName,
           userRole: userRole,
           userSchool: userSchool,
-          goodAtSubjects: ['Mathematics', 'Physics', 'Chemistry'],
-          needHelpSubjects: ['Biology', 'Literature'],
-          teachingSubjects: ['Mathematics', 'Physics', 'Chemistry'],
-          ptaActivities: ['School Events', 'Parent Meetings', 'Fundraising'],
         ),
       ),
     );
@@ -46,9 +42,7 @@ class NavigationService {
   }) {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) => ProfileScreen(),
-      ),
+      MaterialPageRoute(builder: (context) => ProfileScreen()),
     );
   }
 }

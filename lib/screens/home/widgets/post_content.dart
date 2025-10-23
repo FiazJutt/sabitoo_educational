@@ -48,7 +48,7 @@ class PostContent extends StatelessWidget {
     this.onFollow,
     this.timestamp,
     this.showProfileElements =
-        true, // Default to showing otherUserProfile elements
+    true, // Default to showing otherUserProfile elements
   });
 
   @override
@@ -76,18 +76,18 @@ class PostContent extends StatelessWidget {
       decoration: showProfileElements
           ? const BoxDecoration()
           : BoxDecoration(
-              color: AppColors.cardBackground,
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: AppColors.borderGray),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.grey.withOpacity(0.1),
-                  spreadRadius: 1,
-                  blurRadius: 5,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
+        color: AppColors.cardBackground,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppColors.borderGray),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.withOpacity(0.1),
+            spreadRadius: 1,
+            blurRadius: 5,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
       padding: showProfileElements
           ? EdgeInsets.zero
           : const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -103,15 +103,15 @@ class PostContent extends StatelessWidget {
                 GestureDetector(
                   onTap: authorId != null
                       ? () {
-                          // Navigate to user profile when avatar is tapped
-                          NavigationService.navigateToOtherUserProfile(
-                            context,
-                            userId: authorId!,
-                            userName: authorName,
-                            userRole: authorRole ?? '',
-                            userSchool: authorSchool ?? '',
-                          );
-                        }
+                    // Navigate to user profile when avatar is tapped
+                    NavigationService.navigateToOtherUserProfile(
+                      context,
+                      userId: authorId!,
+                      userName: authorName,
+                      userRole: authorRole ?? '',
+                      userSchool: authorSchool ?? '',
+                    );
+                  }
                       : null,
                   child: Container(
                     child: CircleAvatar(
@@ -145,15 +145,15 @@ class PostContent extends StatelessWidget {
                             child: GestureDetector(
                               onTap: authorId != null
                                   ? () {
-                                      // Navigate to user profile when name is tapped
-                                      NavigationService.navigateToOtherUserProfile(
-                                        context,
-                                        userId: authorId!,
-                                        userName: authorName,
-                                        userRole: authorRole ?? '',
-                                        userSchool: authorSchool ?? '',
-                                      );
-                                    }
+                                // Navigate to user profile when name is tapped
+                                NavigationService.navigateToOtherUserProfile(
+                                  context,
+                                  userId: authorId!,
+                                  userName: authorName,
+                                  userRole: authorRole ?? '',
+                                  userSchool: authorSchool ?? '',
+                                );
+                              }
                                   : null,
                               child: Text(
                                 authorName,
@@ -177,11 +177,12 @@ class PostContent extends StatelessWidget {
                                   builder: (context, snapshot) {
                                     final isFollowing = snapshot.data ?? false;
                                     return GestureDetector(
-                                      onTap: () => _toggleFollow(
-                                        context,
-                                        followProvider,
-                                        isFollowing,
-                                      ),
+                                      onTap: () =>
+                                          _toggleFollow(
+                                            context,
+                                            followProvider,
+                                            isFollowing,
+                                          ),
                                       child: Container(
                                         padding: const EdgeInsets.symmetric(
                                           horizontal: 10,
@@ -257,51 +258,52 @@ class PostContent extends StatelessWidget {
                 ),
               ],
             ),
-          ] else ...[
-            // Simplified header: Enhanced subject chip + timestamp
-            Row(
-              children: [
-                // Enhanced subject chip (bigger and more prominent)
-                Material(
-                  color: AppColors.subjectChipBg,
-                  borderRadius: BorderRadius.circular(50),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(50),
-                      border: Border.all(
-                        color: AppColors.subjectChipBorder,
-                        width: 1,
+          ] else
+            ...[
+              // Simplified header: Enhanced subject chip + timestamp
+              Row(
+                children: [
+                  // Enhanced subject chip (bigger and more prominent)
+                  Material(
+                    color: AppColors.subjectChipBg,
+                    borderRadius: BorderRadius.circular(50),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(50),
+                        border: Border.all(
+                          color: AppColors.subjectChipBorder,
+                          width: 1,
+                        ),
+                      ),
+                      child: Text(
+                        subjectChip,
+                        style: const TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
-                    child: Text(
-                      subjectChip,
+                  ),
+                  const Spacer(),
+                  // Timestamp
+                  if (timestamp != null)
+                    Text(
+                      timestamp!,
                       style: const TextStyle(
-                        color: AppColors.textPrimary,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
+                        color: AppColors.textSecondary,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w400,
                       ),
                     ),
-                  ),
-                ),
-                const Spacer(),
-                // Timestamp
-                if (timestamp != null)
-                  Text(
-                    timestamp!,
-                    style: const TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w400,
-                    ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 8),
-          ],
+                ],
+              ),
+              const SizedBox(height: 8),
+            ],
           if (showProfileElements) const SizedBox(height: 12),
           // Content
           Text(
@@ -317,7 +319,7 @@ class PostContent extends StatelessWidget {
 
           const Divider(height: 1, color: AppColors.borderGray, thickness: 0.5),
 
-          // const SizedBox(height: 8),
+          const SizedBox(height: 8),
 
           // Bottom actions centered & constrained
           Row(
@@ -363,37 +365,73 @@ class PostContent extends StatelessWidget {
                 ),
               ),
               const Spacer(),
-              // Show delete button only if user is the post author
-              if (isPostAuthor && postId != null)
-                IconButton(
-                  icon: const Icon(Icons.delete, color: Colors.red, size: 16),
-                  onPressed: () => _confirmDeletePost(context),
-                ),
+
               GestureDetector(
                 onTap: onShare,
                 child: Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
-                  child: Icon(Icons.ios_share, size: 16, color: Colors.black),
+                      horizontal: 8, vertical: 4),
+                  child: const Icon(
+                      Icons.ios_share, size: 16, color: Colors.black),
                 ),
               ),
               const SizedBox(width: 6),
-              GestureDetector(
-                onTap: () => _showReportDialog(context),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
-                  child: Icon(
-                    Icons.flag_outlined,
-                    size: 16,
-                    color: Colors.black,
-                  ),
+
+              if (!isPostAuthor)
+                GestureDetector(
+                  onTap: () => _showReportDialog(context),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    child: const Icon(
+                      Icons.flag_outlined,
+                      size: 16,
+                      color: Colors.black,
+                    ),
                 ),
               ),
+
+              if (isPostAuthor && postId != null)
+                GestureDetector(
+                  onTap: () => _showMoreOptions(context, isPostAuthor),
+                  child: const Icon(
+                      Icons.more_vert, size: 18, color: Colors.black),
+                ),
+
+
+              // // Show delete button only if user is the post author
+              // if (isPostAuthor && postId != null)
+              //   IconButton(
+              //     icon: const Icon(Icons.delete, color: Colors.red, size: 16),
+              //     onPressed: () => _confirmDeletePost(context),
+              //   ),
+              // GestureDetector(
+              //   onTap: onShare,
+              //   child: Container(
+              //     padding: const EdgeInsets.symmetric(
+              //       horizontal: 8,
+              //       vertical: 4,
+              //     ),
+              //     child: Icon(Icons.ios_share, size: 16, color: Colors.black),
+              //   ),
+              // ),
+              // const SizedBox(width: 6),
+              // GestureDetector(
+              //   onTap: () => _showReportDialog(context),
+              //   child: Container(
+              //     padding: const EdgeInsets.symmetric(
+              //       horizontal: 8,
+              //       vertical: 4,
+              //     ),
+              //     child: Icon(
+              //       Icons.flag_outlined,
+              //       size: 16,
+              //       color: Colors.black,
+              //     ),
+              //   ),
+              // ),
             ],
           ),
         ],
@@ -402,11 +440,9 @@ class PostContent extends StatelessWidget {
   }
 
   // Function to toggle follow status
-  void _toggleFollow(
-    BuildContext context,
-    FollowProvider followProvider,
-    bool isFollowing,
-  ) async {
+  void _toggleFollow(BuildContext context,
+      FollowProvider followProvider,
+      bool isFollowing,) async {
     if (authorId == null) return;
 
     try {
@@ -474,27 +510,29 @@ class PostContent extends StatelessWidget {
   }
 
   // Function to get total comment count including replies
-  Future<int> _getTotalCommentCount(
-    BuildContext context,
-    String? postId,
-  ) async {
+  Future<int> _getTotalCommentCount(BuildContext context,
+      String? postId,) async {
     if (postId == null) return 0;
 
     int totalCount = 0;
 
     try {
       // Get main comments
-      final commentsSnapshot = await CommentsRepository.commentsStream(
+      final commentsSnapshot = await CommentsRepository
+          .commentsStream(
         postId,
-      ).first;
+      )
+          .first;
       totalCount += commentsSnapshot.length;
 
       // For each comment, get its replies and add to count
       for (var comment in commentsSnapshot) {
-        final repliesSnapshot = await CommentsRepository.repliesStream(
+        final repliesSnapshot = await CommentsRepository
+            .repliesStream(
           postId,
           comment.id,
-        ).first;
+        )
+            .first;
         totalCount += repliesSnapshot.length;
       }
     } catch (e) {
@@ -559,5 +597,43 @@ class PostContent extends StatelessWidget {
     }
 
     ReportDialog.show(context, postId!, authorName);
+  }
+
+// }
+
+
+  void _showMoreOptions(BuildContext context, bool isPostAuthor) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (_) {
+        return SafeArea(
+          child: Wrap(
+            children: [
+              if (isPostAuthor)
+                ListTile(
+                  leading: const Icon(Icons.delete_outline, color: Colors.red),
+                  title: const Text('Delete'),
+                  onTap: () {
+                    Navigator.pop(context);
+                    _confirmDeletePost(context);
+                  },
+                ),
+              ListTile(
+                leading: const Icon(Icons.flag_outlined),
+                title: const Text('Report'),
+                onTap: () {
+                  Navigator.pop(context);
+                  _showReportDialog(context);
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
 }

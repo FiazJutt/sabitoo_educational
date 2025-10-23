@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:sabitoo/providers/user_profile_provider.dart';
 
 import '../../Widgets/tags.dart';
+import 'edit_profile_tags_dialog.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -24,9 +25,45 @@ class _ProfileScreenState extends State<ProfileScreen> {
     });
   }
 
+  // Show edit tags dialog and update tags
+  Future<void> _showEditTagsDialog({
+    required String title,
+    required List<TagSection> tagSections,
+    required Function(List<TagSection>) onSave,
+  }) async {
+    final result = await showDialog<List<TagSection>>(
+      context: context,
+      builder: (BuildContext context) {
+        return EditProfileTagsDialog(title: title, tagSections: tagSections);
+      },
+    );
+
+    if (result != null) {
+      try {
+        await onSave(result);
+        // Show success message
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Tags updated successfully'),
+            backgroundColor: Colors.green,
+          ),
+        );
+      } catch (e) {
+        // Show error message
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error updating tags: ${e.toString()}'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: CustomAppBar(title: 'Profile'),
       body: Consumer<UserProfileProvider>(
         builder: (context, userProfileProvider, child) {
@@ -115,6 +152,119 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ],
                 ),
 
+                const SizedBox(height: 8),
+
+                /// tag chips or teacher and pta based on the user tole
+                if (userProfileProvider.userRole == 'Teacher') ...[
+                  Container(
+                    color: Colors.transparent,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Text(
+                              'Subjects Teaching',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+
+                            IconButton(
+                              onPressed: () {
+                                _showEditTagsDialog(
+                                  title: 'Edit Subjects Teaching',
+                                  tagSections: [
+                                    TagSection(
+                                      title: 'Subjects Teaching',
+                                      tags: userProfileProvider.teacherSubjects,
+                                      tagColor: const Color(0XFF008D34),
+                                      tagTextColor: const Color(0XFF008D34),
+                                    ),
+                                  ],
+                                  onSave: (sections) async {
+                                    await userProfileProvider
+                                        .updateTeacherSubjects(
+                                          sections[0].tags,
+                                        );
+                                  },
+                                );
+                              },
+                              icon: const Icon(
+                                Icons.mode_edit_outlined,
+                                size: 24,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        buildTags(
+                          userProfileProvider.teacherSubjects,
+                          const Color(0XFF008D34),
+                          const Color(0XFF008D34),
+                        ),
+                      ],
+                    ),
+                  ),
+                ] else if (userProfileProvider.userRole == 'PTA') ...[
+                  Container(
+                    color: Colors.transparent,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Text(
+                              'PTA Activities',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+
+                            IconButton(
+                              onPressed: () {
+                                _showEditTagsDialog(
+                                  title: 'Edit PTA Activities',
+                                  tagSections: [
+                                    TagSection(
+                                      title: 'PTA Activities',
+                                      tags: userProfileProvider.ptaActivities,
+                                      tagColor: const Color(0XFF008D34),
+                                      tagTextColor: const Color(0XFF008D34),
+                                    ),
+                                  ],
+                                  onSave: (sections) async {
+                                    await userProfileProvider
+                                        .updatePtaActivities(sections[0].tags);
+                                  },
+                                );
+                              },
+                              icon: const Icon(
+                                Icons.mode_edit_outlined,
+                                size: 24,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        buildTags(
+                          userProfileProvider.ptaActivities,
+                          const Color(0XFF008D34),
+                          const Color(0XFF008D34),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+
+                const SizedBox(height: 8),
+
                 // Show followers and following instead of member since date
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -133,6 +283,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                   ],
                 ),
+
+                const SizedBox(height: 8),
               ],
             ),
           ),
@@ -150,9 +302,45 @@ class _ProfileScreenState extends State<ProfileScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Academic Information',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Academic Information',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: () {
+                          _showEditTagsDialog(
+                            title: 'Edit Academic Information',
+                            tagSections: [
+                              TagSection(
+                                title: 'Good at Subjects',
+                                tags: userProfileProvider.studentGoodSubjects,
+                                tagColor: const Color(0XFF008D34),
+                                tagTextColor: const Color(0XFF008D34),
+                              ),
+                              TagSection(
+                                title: 'Need Help in Subjects',
+                                tags: userProfileProvider.studentHelpSubjects,
+                                tagColor: const Color(0XFF9A3412),
+                                tagTextColor: const Color(0XFF9A3412),
+                              ),
+                            ],
+                            onSave: (sections) async {
+                              await userProfileProvider
+                                  .updateStudentGoodSubjects(sections[0].tags);
+                              await userProfileProvider
+                                  .updateStudentHelpSubjects(sections[1].tags);
+                            },
+                          );
+                        },
+                        icon: const Icon(Icons.mode_edit_outlined, size: 24),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 16),
                   const Text(
@@ -160,9 +348,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
                   ),
                   const SizedBox(height: 8),
-                  // TODO: Replace with actual data from provider
                   buildTags(
-                    ['Mathematics', 'Physics', 'Chemistry'],
+                    userProfileProvider.studentGoodSubjects,
                     const Color(0XFF008D34),
                     const Color(0XFF008D34),
                   ),
@@ -172,51 +359,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
                   ),
                   const SizedBox(height: 8),
-                  // TODO: Replace with actual data from provider
                   buildTags(
-                    ['Biology', 'Literature'],
+                    userProfileProvider.studentHelpSubjects,
                     const Color(0XFF9A3412),
                     const Color(0XFF9A3412),
-                  ),
-                ],
-              ),
-            ),
-
-          if (userProfileProvider.userRole == 'Teacher')
-            MyCards.styledCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Subjects Teaching',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 16),
-                  // TODO: Replace with actual data from provider
-                  buildTags(
-                    ['Mathematics', 'Physics', 'Chemistry'],
-                    const Color(0XFF008D34),
-                    const Color(0XFF008D34),
-                  ),
-                ],
-              ),
-            ),
-
-          if (userProfileProvider.userRole == 'PTA')
-            MyCards.styledCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'PTA Activities',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 16),
-                  // TODO: Replace with actual data from provider
-                  buildTags(
-                    ['School Events', 'Parent Meetings', 'Fundraising'],
-                    const Color(0XFF008D34),
-                    const Color(0XFF008D34),
                   ),
                 ],
               ),

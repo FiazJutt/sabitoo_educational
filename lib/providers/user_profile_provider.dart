@@ -17,6 +17,12 @@ class UserProfileProvider with ChangeNotifier {
   String? _error;
   bool _isFollowing = false; // Track if current user is following this profile
 
+  // Tags/Subjects data
+  List<String> _teacherSubjects = [];
+  List<String> _ptaActivities = [];
+  List<String> _studentGoodSubjects = [];
+  List<String> _studentHelpSubjects = [];
+
   // Getters
   String? get userId => _userId;
   String? get userName => _userName;
@@ -29,6 +35,12 @@ class UserProfileProvider with ChangeNotifier {
   bool get isLoading => _isLoading;
   String? get error => _error;
   bool get isFollowing => _isFollowing;
+
+  // Tags getters
+  List<String> get teacherSubjects => _teacherSubjects;
+  List<String> get ptaActivities => _ptaActivities;
+  List<String> get studentGoodSubjects => _studentGoodSubjects;
+  List<String> get studentHelpSubjects => _studentHelpSubjects;
 
   // Load current user profile data
   Future<void> loadCurrentUserProfile() async {
@@ -80,6 +92,9 @@ class UserProfileProvider with ChangeNotifier {
       _followingCount = followingCount;
       _postCount = posts.length;
       _isFollowing = isFollowing;
+
+      // Load tags data
+      await _loadUserTags(userId);
     } catch (e) {
       _error = e.toString();
       print('Error loading user profile: $e');
@@ -148,6 +163,159 @@ class UserProfileProvider with ChangeNotifier {
     }
   }
 
+  // Load user tags/subjects from Firebase
+  Future<void> _loadUserTags(String userId) async {
+    try {
+      final tagsRef = FirebaseDatabase.instance
+          .ref('UsersData')
+          .child('UserTags')
+          .child(userId);
+
+      final snapshot = await tagsRef.get();
+
+      if (snapshot.exists) {
+        final data = snapshot.value as Map?;
+
+        // Load teacher subjects
+        if (data?['teacherSubjects'] is List) {
+          _teacherSubjects = List<String>.from(data!['teacherSubjects']);
+        } else {
+          _teacherSubjects = [];
+        }
+
+        // Load PTA activities
+        if (data?['ptaActivities'] is List) {
+          _ptaActivities = List<String>.from(data!['ptaActivities']);
+        } else {
+          _ptaActivities = [];
+        }
+
+        // Load student good subjects
+        if (data?['studentGoodSubjects'] is List) {
+          _studentGoodSubjects = List<String>.from(
+            data!['studentGoodSubjects'],
+          );
+        } else {
+          _studentGoodSubjects = [];
+        }
+
+        // Load student help subjects
+        if (data?['studentHelpSubjects'] is List) {
+          _studentHelpSubjects = List<String>.from(
+            data!['studentHelpSubjects'],
+          );
+        } else {
+          _studentHelpSubjects = [];
+        }
+      } else {
+        // Initialize empty lists if no data exists
+        _teacherSubjects = [];
+        _ptaActivities = [];
+        _studentGoodSubjects = [];
+        _studentHelpSubjects = [];
+      }
+    } catch (e) {
+      print('Error loading user tags: $e');
+      // Initialize empty lists on error
+      _teacherSubjects = [];
+      _ptaActivities = [];
+      _studentGoodSubjects = [];
+      _studentHelpSubjects = [];
+    }
+  }
+
+  // Update teacher subjects
+  Future<void> updateTeacherSubjects(List<String> subjects) async {
+    if (_userId == null) return;
+
+    try {
+      final tagsRef = FirebaseDatabase.instance
+          .ref('UsersData')
+          .child('UserTags')
+          .child(_userId!);
+
+      await tagsRef.update({
+        'teacherSubjects': subjects,
+        'updatedAt': ServerValue.timestamp,
+      });
+
+      _teacherSubjects = List.from(subjects);
+      notifyListeners();
+    } catch (e) {
+      print('Error updating teacher subjects: $e');
+      rethrow;
+    }
+  }
+
+  // Update PTA activities
+  Future<void> updatePtaActivities(List<String> activities) async {
+    if (_userId == null) return;
+
+    try {
+      final tagsRef = FirebaseDatabase.instance
+          .ref('UsersData')
+          .child('UserTags')
+          .child(_userId!);
+
+      await tagsRef.update({
+        'ptaActivities': activities,
+        'updatedAt': ServerValue.timestamp,
+      });
+
+      _ptaActivities = List.from(activities);
+      notifyListeners();
+    } catch (e) {
+      print('Error updating PTA activities: $e');
+      rethrow;
+    }
+  }
+
+  // Update student good subjects
+  Future<void> updateStudentGoodSubjects(List<String> subjects) async {
+    if (_userId == null) return;
+
+    try {
+      final tagsRef = FirebaseDatabase.instance
+          .ref('UsersData')
+          .child('UserTags')
+          .child(_userId!);
+
+      await tagsRef.update({
+        'studentGoodSubjects': subjects,
+        'updatedAt': ServerValue.timestamp,
+      });
+
+      _studentGoodSubjects = List.from(subjects);
+      notifyListeners();
+    } catch (e) {
+      print('Error updating student good subjects: $e');
+      rethrow;
+    }
+  }
+
+  // Update student help subjects
+  Future<void> updateStudentHelpSubjects(List<String> subjects) async {
+    if (_userId == null) return;
+
+    try {
+      final tagsRef = FirebaseDatabase.instance
+          .ref('UsersData')
+          .child('UserTags')
+          .child(_userId!);
+
+      await tagsRef.update({
+        'studentHelpSubjects': subjects,
+        'updatedAt': ServerValue.timestamp,
+      });
+
+      _studentHelpSubjects = List.from(subjects);
+      notifyListeners();
+    } catch (e) {
+      print('Error updating student help subjects: $e');
+      rethrow;
+    }
+  }
+
   // Toggle follow status
   Future<void> toggleFollow() async {
     final currentUser = FirebaseAuth.instance.currentUser;
@@ -191,6 +359,10 @@ class UserProfileProvider with ChangeNotifier {
     _isLoading = false;
     _error = null;
     _isFollowing = false;
+    _teacherSubjects = [];
+    _ptaActivities = [];
+    _studentGoodSubjects = [];
+    _studentHelpSubjects = [];
     notifyListeners();
   }
 }

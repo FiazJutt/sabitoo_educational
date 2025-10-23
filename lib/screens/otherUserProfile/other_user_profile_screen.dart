@@ -12,16 +12,13 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../Widgets/tags.dart';
 import '../home/widgets/post_share_dialog.dart';
+import '../../providers/other_user_profile_provider.dart';
 
 class OtherUserProfileScreen extends StatefulWidget {
   final String userName;
   final String userRole;
   final String userSchool;
   final String userId;
-  final List<String> goodAtSubjects; // New property
-  final List<String> needHelpSubjects; // New property
-  final List<String> teachingSubjects; // For teachers
-  final List<String> ptaActivities; // For PTA
 
   const OtherUserProfileScreen({
     super.key,
@@ -29,10 +26,6 @@ class OtherUserProfileScreen extends StatefulWidget {
     required this.userRole,
     required this.userSchool,
     required this.userId,
-    required this.goodAtSubjects,
-    required this.needHelpSubjects,
-    required this.teachingSubjects,
-    required this.ptaActivities,
   });
 
   @override
@@ -131,315 +124,122 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: CustomAppBar(title: 'User Profile'),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // User Info Card
-            MyCards.styledCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  const CircleAvatar(
-                    radius: 40,
-                    backgroundColor: Color(0xFF4D63F5),
-                    child: Icon(Icons.person, color: Colors.white, size: 40),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    widget.userName,
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Column(
-                    children: [
-                      Material(
-                        color: AppColors.subjectChipBg,
-                        borderRadius: BorderRadius.circular(50),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 1,
-                          ),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(50),
-                            border: Border.all(
-                              color: AppColors.subjectChipBorder,
-                              width: 1,
-                            ),
-                          ),
-                          child: Text(
-                            widget.userRole,
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.grey,
-                            ),
-                          ),
-                        ),
-                      ),
-
-                      const SizedBox(height: 4),
-                      Text(
-                        widget.userSchool,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          color: Colors.grey,
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  // Show followers and following instead of member since date
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      _UserInfoItem(
-                        value: _followerCount.toString(),
-                        label: 'Followers',
-                      ),
-                      _UserInfoItem(
-                        value: _followingCount.toString(),
-                        label: 'Following',
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      ElevatedButton.icon(
-                        onPressed: _toggleFollow,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: _isFollowing
-                              ? Colors.grey
-                              : AppColors.primaryBlue,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                        ),
-                        icon: Icon(
-                          _isFollowing
-                              ? Icons.person_remove_outlined
-                              : Icons.person_add_alt_outlined,
-                          color: Colors.white,
-                        ),
-                        label: Text(
-                          _isFollowing ? 'Unfollow' : 'Follow',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 14,
-                          ),
-                        ),
-                      ),
-                      ElevatedButton.icon(
-                        onPressed: () {
-                          // TODO: Implement message functionality
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          side: const BorderSide(color: AppColors.primaryBlue),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                        ),
-                        icon: const Icon(
-                          Icons.chat_bubble_outline,
-                          color: AppColors.primaryBlue,
-                        ),
-                        label: const Text(
-                          'Message',
-                          style: TextStyle(
-                            color: AppColors.primaryBlue,
-                            fontSize: 14,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 16),
-
-            // Role base Card
-            if (widget.userRole == 'Student')
+    return ChangeNotifierProvider(
+      create: (context) =>
+          OtherUserProfileProvider()..loadUserTags(widget.userId),
+      child: Scaffold(
+        appBar: CustomAppBar(title: 'User Profile'),
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // User Info Card
               MyCards.styledCard(
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    const Text(
-                      'Academic Information',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
+                    const CircleAvatar(
+                      radius: 40,
+                      backgroundColor: Color(0xFF4D63F5),
+                      child: Icon(Icons.person, color: Colors.white, size: 40),
                     ),
                     const SizedBox(height: 16),
-                    const Text(
-                      'Good at Subjects:',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
+                    Text(
+                      widget.userName,
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
                     const SizedBox(height: 8),
-                    buildTags(
-                      widget.goodAtSubjects,
-                      Color(0XFF008D34),
-                      Color(0XFF008D34),
-                    ),
-                    const SizedBox(height: 16),
-                    const Text(
-                      'Need Help in Subjects:',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    buildTags(
-                      widget.needHelpSubjects,
-                      Color(0XFF9A3412),
-                      Color(0XFF9A3412),
-                    ),
-                  ],
-                ),
-              ),
-
-            if (widget.userRole == 'Teacher')
-              MyCards.styledCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Subjects Teaching',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    buildTags(
-                      widget.teachingSubjects,
-                      Color(0XFF008D34),
-                      Color(0XFF008D34),
-                    ),
-                  ],
-                ),
-              ),
-
-            if (widget.userRole == 'PTA')
-              MyCards.styledCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'PTA Activities',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    buildTags(
-                      widget.ptaActivities,
-                      Color(0XFF008D34),
-                      Color(0XFF008D34),
-                    ),
-                  ],
-                ),
-              ),
-
-            const SizedBox(height: 16),
-
-            // Recent Posts Card - All posts in a single styled card
-            MyCards.styledCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Recent Posts',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 12),
-                  if (_isLoadingPosts)
-                    const Center(child: CircularProgressIndicator())
-                  else if (_userPosts.isEmpty)
-                    const Center(
-                      child: Text(
-                        'No posts yet',
-                        style: TextStyle(fontSize: 16, color: Colors.grey),
-                      ),
-                    )
-                  else ...[
-                    // Display actual posts from Firebase
-                    ..._userPosts.take(2).map((post) {
-                      return Column(
-                        children: [
-                          PostContent(
-                            authorName: post.authorName ?? widget.userName,
-                            authorRole: post.authorRole,
-                            authorSchool: post.authorSchool,
-                            subjectChip: post.subject,
-                            content: post.content,
-                            timestamp: _formatTimestamp(post.createdAt),
-                            postId: post.id,
-                            authorId: post.authorId,
-                            upvotes: context.watch<PostProvider>().upvotesFor(
-                              post.id,
+                    Column(
+                      children: [
+                        Material(
+                          color: AppColors.subjectChipBg,
+                          borderRadius: BorderRadius.circular(50),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 1,
                             ),
-                            downvotes: context
-                                .watch<PostProvider>()
-                                .downvotesFor(post.id),
-                            comments:
-                                0, // We'll let the widget fetch the actual comment count
-                            onShare: () async {
-                              // Fetch and show real user contacts
-                              final selected = await PostShareDialog.show(
-                                context,
-                              );
-                              // TODO: handle sending the post to selected contacts
-                            },
-                            showProfileElements:
-                                false, // Hide profile elements for profile screen
-                          ),
-                          if (post != _userPosts.take(2).last) ...[
-                            const SizedBox(height: 12),
-                            const Divider(
-                              height: 1,
-                              color: AppColors.borderGray,
-                            ),
-                            const SizedBox(height: 12),
-                          ],
-                        ],
-                      );
-                    }).toList(),
-                    const SizedBox(height: 16),
-                    // Show "View All Posts" button if user has more than 2 posts
-                    if (_userPosts.length > 2)
-                      Center(
-                        child: OutlinedButton(
-                          onPressed: () {
-                            // Navigate to full posts listing page
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => OtherUserPostsScreen(
-                                  userName: widget.userName,
-                                  posts: _userPosts, // Pass actual posts
-                                ),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(50),
+                              border: Border.all(
+                                color: AppColors.subjectChipBorder,
+                                width: 1,
                               ),
-                            );
+                            ),
+                            child: Text(
+                              widget.userRole,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.grey,
+                              ),
+                            ),
+                          ),
+                        ),
+
+                        const SizedBox(height: 4),
+                        Text(
+                          widget.userSchool,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            color: Colors.grey,
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    // Show followers and following instead of member since date
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        _UserInfoItem(
+                          value: _followerCount.toString(),
+                          label: 'Followers',
+                        ),
+                        _UserInfoItem(
+                          value: _followingCount.toString(),
+                          label: 'Following',
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        ElevatedButton.icon(
+                          onPressed: _toggleFollow,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: _isFollowing
+                                ? Colors.grey
+                                : AppColors.primaryBlue,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                          ),
+                          icon: Icon(
+                            _isFollowing
+                                ? Icons.person_remove_outlined
+                                : Icons.person_add_alt_outlined,
+                            color: Colors.white,
+                          ),
+                          label: Text(
+                            _isFollowing ? 'Unfollow' : 'Follow',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ),
+                        ElevatedButton.icon(
+                          onPressed: () {
+                            // TODO: Implement message functionality
                           },
-                          style: OutlinedButton.styleFrom(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.white,
                             side: const BorderSide(
                               color: AppColors.primaryBlue,
                             ),
@@ -447,23 +247,330 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen> {
                               borderRadius: BorderRadius.circular(20),
                             ),
                           ),
-                          child: const Text(
-                            'View All Posts',
+                          icon: const Icon(
+                            Icons.chat_bubble_outline,
+                            color: AppColors.primaryBlue,
+                          ),
+                          label: const Text(
+                            'Message',
                             style: TextStyle(
                               color: AppColors.primaryBlue,
                               fontSize: 14,
                             ),
                           ),
                         ),
-                      ),
+                      ],
+                    ),
                   ],
-                ],
+                ),
               ),
-            ),
-          ],
+
+              const SizedBox(height: 16),
+
+              // Role based Card with dynamic tags
+              Consumer<OtherUserProfileProvider>(
+                builder: (context, otherUserProfileProvider, child) {
+                  if (otherUserProfileProvider.isLoading) {
+                    return MyCards.styledCard(
+                      child: const Center(child: CircularProgressIndicator()),
+                    );
+                  }
+
+                  if (otherUserProfileProvider.error != null) {
+                    return MyCards.styledCard(
+                      child: Center(
+                        child: Text(
+                          'Error loading tags: ${otherUserProfileProvider.error}',
+                          style: const TextStyle(
+                            fontSize: 16,
+                            color: Colors.red,
+                          ),
+                        ),
+                      ),
+                    );
+                  }
+
+                  return _buildTagsSection(otherUserProfileProvider);
+                },
+              ),
+
+              const SizedBox(height: 16),
+
+              // Recent Posts Card - All posts in a single styled card
+              MyCards.styledCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Recent Posts',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    if (_isLoadingPosts)
+                      const Center(child: CircularProgressIndicator())
+                    else if (_userPosts.isEmpty)
+                      const Center(
+                        child: Text(
+                          'No posts yet',
+                          style: TextStyle(fontSize: 16, color: Colors.grey),
+                        ),
+                      )
+                    else ...[
+                      // Display actual posts from Firebase
+                      ..._userPosts.take(2).map((post) {
+                        return Column(
+                          children: [
+                            PostContent(
+                              authorName: post.authorName ?? widget.userName,
+                              authorRole: post.authorRole,
+                              authorSchool: post.authorSchool,
+                              subjectChip: post.subject,
+                              content: post.content,
+                              timestamp: _formatTimestamp(post.createdAt),
+                              postId: post.id,
+                              authorId: post.authorId,
+                              upvotes: context.watch<PostProvider>().upvotesFor(
+                                post.id,
+                              ),
+                              downvotes: context
+                                  .watch<PostProvider>()
+                                  .downvotesFor(post.id),
+                              comments:
+                                  0, // We'll let the widget fetch the actual comment count
+                              onShare: () async {
+                                // Fetch and show real user contacts
+                                final selected = await PostShareDialog.show(
+                                  context,
+                                );
+                                // TODO: handle sending the post to selected contacts
+                              },
+                              showProfileElements:
+                                  false, // Hide profile elements for profile screen
+                            ),
+                            if (post != _userPosts.take(2).last) ...[
+                              const SizedBox(height: 12),
+                              const Divider(
+                                height: 1,
+                                color: AppColors.borderGray,
+                              ),
+                              const SizedBox(height: 12),
+                            ],
+                          ],
+                        );
+                      }).toList(),
+                      const SizedBox(height: 16),
+                      // Show "View All Posts" button if user has more than 2 posts
+                      if (_userPosts.length > 2)
+                        Center(
+                          child: OutlinedButton(
+                            onPressed: () {
+                              // Navigate to full posts listing page
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => OtherUserPostsScreen(
+                                    userName: widget.userName,
+                                    posts: _userPosts, // Pass actual posts
+                                  ),
+                                ),
+                              );
+                            },
+                            style: OutlinedButton.styleFrom(
+                              side: const BorderSide(
+                                color: AppColors.primaryBlue,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                            ),
+                            child: const Text(
+                              'View All Posts',
+                              style: TextStyle(
+                                color: AppColors.primaryBlue,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
+  }
+
+  Widget _buildTagsSection(OtherUserProfileProvider provider) {
+    switch (widget.userRole) {
+      case 'Student':
+        final hasGoodSubjects = provider.studentGoodSubjects.isNotEmpty;
+        final hasHelpSubjects = provider.studentHelpSubjects.isNotEmpty;
+
+        // If no tags at all, show empty state
+        if (!hasGoodSubjects && !hasHelpSubjects) {
+          return MyCards.styledCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Academic Information',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 16),
+                const Center(
+                  child: Text(
+                    'No academic information available',
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: Colors.grey,
+                      fontStyle: FontStyle.italic,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        }
+
+        return MyCards.styledCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Academic Information',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 16),
+              if (hasGoodSubjects) ...[
+                const Text(
+                  'Good at Subjects:',
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+                ),
+                const SizedBox(height: 8),
+                buildTags(
+                  provider.studentGoodSubjects,
+                  const Color(0XFF008D34),
+                  const Color(0XFF008D34),
+                ),
+                if (hasHelpSubjects) const SizedBox(height: 16),
+              ],
+              if (hasHelpSubjects) ...[
+                const Text(
+                  'Need Help in Subjects:',
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+                ),
+                const SizedBox(height: 8),
+                buildTags(
+                  provider.studentHelpSubjects,
+                  const Color(0XFF9A3412),
+                  const Color(0XFF9A3412),
+                ),
+              ],
+            ],
+          ),
+        );
+
+      case 'Teacher':
+        if (provider.teacherSubjects.isEmpty) {
+          return MyCards.styledCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Subjects Teaching',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 16),
+                const Center(
+                  child: Text(
+                    'No subjects teaching information available',
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: Colors.grey,
+                      fontStyle: FontStyle.italic,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        }
+
+        return MyCards.styledCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Subjects Teaching',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black,
+                ),
+              ),
+              const SizedBox(height: 16),
+              buildTags(
+                provider.teacherSubjects,
+                const Color(0XFF008D34),
+                const Color(0XFF008D34),
+              ),
+            ],
+          ),
+        );
+
+      case 'PTA':
+        if (provider.ptaActivities.isEmpty) {
+          return MyCards.styledCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'PTA Activities',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 16),
+                const Center(
+                  child: Text(
+                    'No PTA activities information available',
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: Colors.grey,
+                      fontStyle: FontStyle.italic,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        }
+
+        return MyCards.styledCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'PTA Activities',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 16),
+              buildTags(
+                provider.ptaActivities,
+                const Color(0XFF008D34),
+                const Color(0XFF008D34),
+              ),
+            ],
+          ),
+        );
+
+      default:
+        return const SizedBox.shrink();
+    }
   }
 
   String _formatTimestamp(int? timestamp) {
