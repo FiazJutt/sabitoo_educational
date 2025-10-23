@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import '../../../services/comment_service.dart';
 import '../../../services/navigation_service.dart';
 import '../../../Widgets/voice_recording_widget.dart';
+import '../../../Widgets/voice_message_widget.dart'; // Import the new voice message widget
 
 class CommentsBottomSheet extends StatefulWidget {
   final String postId;
@@ -46,25 +47,50 @@ class CommentsBottomSheet extends StatefulWidget {
 
 class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
   late final CommentService _commentService;
-  late final VoidCallback _stateListener;
+
+  // Separate the input state from the comment list
+  late final TextEditingController _textController;
+  late final ValueNotifier<bool> _isRecordingNotifier;
+  late final ValueNotifier<bool> _hasRecordingNotifier;
+  late final ValueNotifier<String?> _replyToCommentIdNotifier;
+  late final ValueNotifier<String?> _replyToAuthorNotifier;
 
   @override
   void initState() {
     super.initState();
     _commentService = CommentService(widget.postId);
-    _stateListener = () => setState(() {});
 
-    // Add listener to text controller to update UI when text changes
-    _commentService.textController.addListener(_stateListener);
+    // Initialize separate controllers for input state
+    _textController = _commentService.textController;
+    _isRecordingNotifier = ValueNotifier(_commentService.isRecording);
+    _hasRecordingNotifier = ValueNotifier(_commentService.hasRecording);
+    _replyToCommentIdNotifier = ValueNotifier(_commentService.replyToCommentId);
+    _replyToAuthorNotifier = ValueNotifier(_commentService.replyToAuthor);
 
-    // Add listener to update UI when recording state changes
-    _commentService.addListener(_stateListener);
+    print(
+      'CommentsBottomSheet: Initial state - isRecording=${_commentService.isRecording}, hasRecording=${_commentService.hasRecording}',
+    );
+
+    // Add listener only for voice recording state changes that affect the input UI
+    _commentService.addListener(_onVoiceStateChange);
+  }
+
+  void _onVoiceStateChange() {
+    // Only update the input UI when voice recording state changes
+    print(
+      'CommentsBottomSheet: Voice state changed - isRecording=${_commentService.isRecording}, hasRecording=${_commentService.hasRecording}',
+    );
+    _isRecordingNotifier.value = _commentService.isRecording;
+    _hasRecordingNotifier.value = _commentService.hasRecording;
   }
 
   @override
   void dispose() {
-    _commentService.textController.removeListener(_stateListener);
-    _commentService.removeListener(_stateListener);
+    _commentService.removeListener(_onVoiceStateChange);
+    _isRecordingNotifier.dispose();
+    _hasRecordingNotifier.dispose();
+    _replyToCommentIdNotifier.dispose();
+    _replyToAuthorNotifier.dispose();
     _commentService.dispose();
     super.dispose();
   }
@@ -107,7 +133,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
               child: CommentsList(
                 postId: widget.postId,
                 controller: scrollController,
-                onReply: _commentService.setReply,
+                onReply: _handleReply,
               ),
             ),
             const Divider(
@@ -124,7 +150,27 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                   top: 8,
                   bottom: 12 + MediaQuery.of(context).viewInsets.bottom,
                 ),
-                child: _buildInputSection(),
+                // Use ValueListenableBuilder to only rebuild input section when needed
+                child: ValueListenableBuilder<bool>(
+                  valueListenable: _isRecordingNotifier,
+                  builder: (context, isRecording, child) {
+                    return ValueListenableBuilder<bool>(
+                      valueListenable: _hasRecordingNotifier,
+                      builder: (context, hasRecording, child) {
+                        return ValueListenableBuilder<String?>(
+                          valueListenable: _replyToCommentIdNotifier,
+                          builder: (context, replyToCommentId, child) {
+                            return _buildInputSection(
+                              isRecording,
+                              hasRecording,
+                              replyToCommentId,
+                            );
+                          },
+                        );
+                      },
+                    );
+                  },
+                ),
               ),
             ),
           ],
@@ -133,20 +179,30 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
     );
   }
 
-  Widget _buildInputSection() {
+  Widget _buildInputSection(
+    bool isRecording,
+    bool hasRecording,
+    String? replyToCommentId,
+  ) {
+    print(
+      'CommentsBottomSheet: _buildInputSection - isRecording=$isRecording, hasRecording=$hasRecording',
+    );
     // Show voice recording UI when recording or has recording
-    if (_commentService.isRecording || _commentService.hasRecording) {
+    if (isRecording || hasRecording) {
       return VoiceRecordingWidget(
         commentService: _commentService,
-        onSendVoiceMessage: () => _commentService.sendVoiceMessage(context),
+        onSendVoiceMessage: () {
+          print('CommentsBottomSheet: Send button pressed');
+          _commentService.sendVoiceMessage(context);
+        },
       );
     }
 
     // Show normal input or reply input
-    return _buildNormalInputSection();
+    return _buildNormalInputSection(replyToCommentId);
   }
 
-  Widget _buildNormalInputSection() {
+  Widget _buildNormalInputSection(String? replyToCommentId) {
     return Row(
       children: [
         const CircleAvatar(
@@ -156,15 +212,27 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
         ),
         const SizedBox(width: 10),
         Expanded(
-          child: _commentService.replyToCommentId == null
+          child: replyToCommentId == null
               ? _buildNormalInput()
-              : _buildReplyInput(),
+              : ValueListenableBuilder<String?>(
+                  valueListenable: _replyToAuthorNotifier,
+                  builder: (context, replyToAuthor, child) {
+                    return _buildReplyInput(replyToAuthor);
+                  },
+                ),
         ),
         const SizedBox(width: 8),
         // Show voice button when text is empty, send button when text is not empty
-        _commentService.textController.text.isEmpty
-            ? VoiceButton(onTap: _commentService.startRecording)
-            : SendButton(onTap: () => _commentService.submitComment(context)),
+        ValueListenableBuilder<TextEditingValue>(
+          valueListenable: _textController,
+          builder: (context, value, child) {
+            return value.text.isEmpty
+                ? VoiceButton(onTap: _commentService.startRecording)
+                : SendButton(
+                    onTap: () => _commentService.submitComment(context),
+                  );
+          },
+        ),
       ],
     );
   }
@@ -177,7 +245,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
         borderRadius: BorderRadius.circular(50),
       ),
       child: TextField(
-        controller: _commentService.textController,
+        controller: _textController,
         decoration: const InputDecoration(
           hintText: 'Leave a comment...',
           border: InputBorder.none,
@@ -188,7 +256,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
     );
   }
 
-  Widget _buildReplyInput() {
+  Widget _buildReplyInput(String? replyToAuthor) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(50),
       child: Column(
@@ -202,7 +270,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
               children: [
                 Expanded(
                   child: Text(
-                    'Replying to ${_commentService.replyToAuthor ?? ''}',
+                    'Replying to ${replyToAuthor ?? ''}',
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       color: Colors.white,
@@ -212,9 +280,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                   ),
                 ),
                 GestureDetector(
-                  onTap: () => setState(() {
-                    _commentService.clearReply();
-                  }),
+                  onTap: _clearReply,
                   child: const Icon(Icons.close, color: Colors.white, size: 16),
                 ),
               ],
@@ -224,7 +290,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: const BoxDecoration(color: Color(0xFFF3F4F6)),
             child: TextField(
-              controller: _commentService.textController,
+              controller: _textController,
               decoration: const InputDecoration(
                 hintText: 'Write a reply...',
                 border: InputBorder.none,
@@ -236,6 +302,18 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
         ],
       ),
     );
+  }
+
+  void _handleReply(String commentId, String? authorName) {
+    _commentService.setReply(commentId, authorName);
+    _replyToCommentIdNotifier.value = commentId;
+    _replyToAuthorNotifier.value = authorName;
+  }
+
+  void _clearReply() {
+    _commentService.clearReply();
+    _replyToCommentIdNotifier.value = null;
+    _replyToAuthorNotifier.value = null;
   }
 }
 
@@ -372,13 +450,16 @@ class CommentsList extends StatelessWidget {
                                   const SizedBox(height: 4),
                                   Padding(
                                     padding: const EdgeInsets.only(left: 16.0),
-                                    child: Text(
-                                      c.text,
-                                      style: const TextStyle(
-                                        fontSize: 12,
-                                        color: AppColors.textPrimary,
-                                      ),
-                                    ),
+                                    // Display voice message widget if it's a voice message, otherwise display text
+                                    child: c.isVoiceMessage
+                                        ? _buildVoiceMessageWidget(context, c)
+                                        : Text(
+                                            c.text,
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                              color: AppColors.textPrimary,
+                                            ),
+                                          ),
                                   ),
                                 ],
                               ),
@@ -413,6 +494,30 @@ class CommentsList extends StatelessWidget {
         );
       },
     );
+  }
+
+  // Helper method to build voice message widget
+  Widget _buildVoiceMessageWidget(
+    BuildContext context,
+    CommentViewModel comment,
+  ) {
+    // Extract duration from text like "🎤 Voice message (00:05)"
+    final RegExp durationRegex = RegExp(r'$$(\d+:\d+)$$');
+    final Match? match = durationRegex.firstMatch(comment.text);
+    final duration = match?.group(1) ?? '00:00';
+
+    return VoiceMessageWidget(
+      duration: duration,
+      onDelete: null, // We don't implement delete functionality for now
+    );
+  }
+
+  // Helper method to extract duration from voice message text
+  String _extractDuration(String text) {
+    // Extract duration from text like "🎤 Voice message (00:05)"
+    final RegExp durationRegex = RegExp(r'\((\d+:\d+)\)');
+    final Match? match = durationRegex.firstMatch(text);
+    return match?.group(1) ?? '00:00';
   }
 
   // Function to confirm and delete comment
@@ -562,13 +667,16 @@ class _RepliesSectionState extends State<RepliesSection> {
                                 const SizedBox(height: 2),
                                 Padding(
                                   padding: const EdgeInsets.only(left: 8.0),
-                                  child: Text(
-                                    r.text,
-                                    style: const TextStyle(
-                                      fontSize: 11,
-                                      color: AppColors.textPrimary,
-                                    ),
-                                  ),
+                                  // Display voice message widget if it's a voice message, otherwise display text
+                                  child: r.isVoiceMessage
+                                      ? _buildVoiceMessageWidget(context, r)
+                                      : Text(
+                                          r.text,
+                                          style: const TextStyle(
+                                            fontSize: 11,
+                                            color: AppColors.textPrimary,
+                                          ),
+                                        ),
                                 ),
                               ],
                             ),
@@ -599,6 +707,30 @@ class _RepliesSectionState extends State<RepliesSection> {
         );
       },
     );
+  }
+
+  // Helper method to build voice message widget
+  Widget _buildVoiceMessageWidget(
+    BuildContext context,
+    CommentViewModel comment,
+  ) {
+    // Extract duration from text like "🎤 Voice message (00:05)"
+    final RegExp durationRegex = RegExp(r'\((\d+:\d+)\)');
+    final Match? match = durationRegex.firstMatch(comment.text);
+    final duration = match?.group(1) ?? '00:00';
+
+    return VoiceMessageWidget(
+      // audioUrl: comment.audioUrl ?? '', // Removed as we're not using storage for now
+      duration: duration,
+    );
+  }
+
+  // Helper method to extract duration from voice message text
+  String _extractDuration(String text) {
+    // Extract duration from text like "🎤 Voice message (00:05)"
+    final RegExp durationRegex = RegExp(r'\((\d+:\d+)\)');
+    final Match? match = durationRegex.firstMatch(text);
+    return match?.group(1) ?? '00:00';
   }
 
   // Function to confirm and delete reply

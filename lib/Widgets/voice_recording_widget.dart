@@ -17,8 +17,31 @@ class VoiceRecordingWidget extends StatefulWidget {
 }
 
 class _VoiceRecordingWidgetState extends State<VoiceRecordingWidget> {
+  late final VoidCallback _stateListener;
+
+  @override
+  void initState() {
+    super.initState();
+    _stateListener = () {
+      print(
+        'VoiceRecordingWidget: State changed - isRecording=${widget.commentService.isRecording}, hasRecording=${widget.commentService.hasRecording}, isPlaying=${widget.commentService.isPlaying}',
+      );
+      setState(() {});
+    };
+    widget.commentService.addListener(_stateListener);
+  }
+
+  @override
+  void dispose() {
+    widget.commentService.removeListener(_stateListener);
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
+    print(
+      'VoiceRecordingWidget: Building widget - hasRecording=${widget.commentService.hasRecording}, isRecording=${widget.commentService.isRecording}',
+    );
     return Column(
       children: [
         // Compact container with recording progress and time
@@ -115,11 +138,10 @@ class _VoiceRecordingWidgetState extends State<VoiceRecordingWidget> {
             ),
             const SizedBox(width: 30), // 30 pixels spacing as per requirements
             // Send button (white icon)
+            // Make the send button always enabled, but handle stopping recording if needed
             IconButton(
               padding: EdgeInsets.zero,
-              onPressed: widget.commentService.hasRecording
-                  ? widget.onSendVoiceMessage
-                  : null,
+              onPressed: widget.onSendVoiceMessage,
               icon: const Icon(
                 Icons.send_rounded,
                 size: 20,

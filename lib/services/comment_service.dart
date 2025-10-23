@@ -3,8 +3,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:sabitoo/services/firebase_utils.dart';
 
-// Import the new messages service
-import 'package:sabitoo/services/messages_service.dart';
+// Import the new voice message service
+import 'package:sabitoo/services/voice_message_service.dart';
 
 class CommentViewModel {
   final String id;
@@ -13,6 +13,7 @@ class CommentViewModel {
   final String? authorId; // Add authorId to check ownership
   final String? authorRole;
   final String? authorSchool;
+  final bool isVoiceMessage; // Flag to indicate if this is a voice message
 
   CommentViewModel({
     required this.id,
@@ -21,6 +22,7 @@ class CommentViewModel {
     this.authorId,
     this.authorRole,
     this.authorSchool,
+    this.isVoiceMessage = false,
   });
 }
 
@@ -43,6 +45,8 @@ class CommentsRepository {
             authorId: m['authorId']?.toString(),
             authorRole: m['authorRole']?.toString(),
             authorSchool: m['authorSchool']?.toString(),
+            isVoiceMessage:
+                m['isVoiceMessage'] == true, // Check if it's a voice message
           ),
         );
       });
@@ -81,6 +85,8 @@ class CommentsRepository {
             authorId: m['authorId']?.toString(),
             authorRole: m['authorRole']?.toString(),
             authorSchool: m['authorSchool']?.toString(),
+            isVoiceMessage:
+                m['isVoiceMessage'] == true, // Check if it's a voice message
           ),
         );
       });
@@ -95,7 +101,11 @@ class CommentsRepository {
     });
   }
 
-  static Future<void> addComment(String postId, String text) async {
+  static Future<void> addComment(
+    String postId,
+    String text, {
+    bool isVoiceMessage = false,
+  }) async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) throw Exception('Not authenticated');
 
@@ -126,6 +136,7 @@ class CommentsRepository {
       'authorRole': role,
       'authorSchool': school,
       'text': text,
+      'isVoiceMessage': isVoiceMessage, // Add voice message flag
       'createdAt': ServerValue.timestamp,
     });
   }
@@ -133,8 +144,9 @@ class CommentsRepository {
   static Future<void> addReply(
     String postId,
     String commentId,
-    String text,
-  ) async {
+    String text, {
+    bool isVoiceMessage = false,
+  }) async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) throw Exception('Not authenticated');
 
@@ -165,6 +177,7 @@ class CommentsRepository {
       'authorRole': role,
       'authorSchool': school,
       'text': text,
+      'isVoiceMessage': isVoiceMessage, // Add voice message flag
       'createdAt': ServerValue.timestamp,
     });
   }
@@ -227,50 +240,141 @@ class CommentsRepository {
   }
 }
 
-// Updated CommentService class to handle comment operations and delegate message functionality
+// Updated CommentService class to handle comment operations and delegate voice message functionality
 class CommentService {
   final String postId;
   final TextEditingController textController = TextEditingController();
   String? _replyToCommentId;
   String? _replyToAuthor;
 
-  // Messages service for handling voice messages
-  final MessagesService _messagesService;
+  // Voice message service for handling voice messages
+  final VoiceMessageService _voiceMessageService;
 
-  CommentService(this.postId) : _messagesService = MessagesService() {
+  CommentService(this.postId) : _voiceMessageService = VoiceMessageService() {
     // Add listener to text controller to update UI when text changes
     textController.addListener(() {
       // Notify listeners when text changes
     });
   }
 
-  // Delegate voice recording methods to messages service
-  bool get isRecording => _messagesService.isRecording;
-  bool get isPaused => _messagesService.isPaused;
-  bool get isPlaying => _messagesService.isPlaying;
-  bool get hasRecording => _messagesService.hasRecording;
-  Duration get recordingDuration => _messagesService.recordingDuration;
+  // Delegate voice recording methods to voice message service
+  bool get isRecording => _voiceMessageService.isRecording;
+  bool get isPaused => _voiceMessageService.isPaused;
+  bool get isPlaying => _voiceMessageService.isPlaying;
+  bool get hasRecording => _voiceMessageService.hasRecording;
+  Duration get recordingDuration => _voiceMessageService.recordingDuration;
 
   // Voice recording methods
-  Future<void> startRecording() => _messagesService.startRecording();
-  Future<void> pauseRecording() => _messagesService.pauseRecording();
-  Future<void> resumeRecording() => _messagesService.resumeRecording();
-  Future<void> stopRecording() => _messagesService.stopRecording();
-  Future<void> playRecording() => _messagesService.playRecording();
-  Future<void> sendVoiceMessage(BuildContext context) =>
-      _messagesService.sendVoiceMessage(context, textController.text);
-  void discardRecording() => _messagesService.discardRecording();
-  void resetRecordingState() => _messagesService.resetRecordingState();
+  Future<void> startRecording() async {
+    print('CommentService: startRecording called');
+    await _voiceMessageService.startRecording();
+  }
+
+  Future<void> pauseRecording() async {
+    print('CommentService: pauseRecording called');
+    await _voiceMessageService.pauseRecording();
+  }
+
+  Future<void> resumeRecording() async {
+    print('CommentService: resumeRecording called');
+    await _voiceMessageService.resumeRecording();
+  }
+
+  Future<void> stopRecording() async {
+    print('CommentService: stopRecording called');
+    await _voiceMessageService.stopRecording();
+  }
+
+  Future<void> playRecording() async {
+    print('CommentService: playRecording called');
+    await _voiceMessageService.playRecording();
+  }
+
+  // Send voice message
+  Future<void> sendVoiceMessage(BuildContext context) async {
+    print('CommentService: sendVoiceMessage called');
+
+    // If still recording, stop the recording first
+    if (isRecording) {
+      print('CommentService: Still recording, stopping recording first');
+      await stopRecording();
+    }
+
+    print(
+      'CommentService: hasRecording=$hasRecording, isRecording=$isRecording',
+    );
+
+    // Check if we have a recording to send
+    if (!hasRecording) {
+      print('CommentService: No recording available to send');
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('No voice message recording available'),
+            backgroundColor: Colors.red,
+            duration: Duration(seconds: 2),
+          ),
+        );
+      }
+      return;
+    }
+
+    final voiceMessageText = await _voiceMessageService.sendVoiceMessage();
+    print('CommentService: voiceMessageText=$voiceMessageText');
+    if (voiceMessageText != null) {
+      if (_replyToCommentId == null) {
+        await CommentsRepository.addComment(
+          postId,
+          voiceMessageText,
+          isVoiceMessage: true,
+        );
+      } else {
+        await CommentsRepository.addReply(
+          postId,
+          _replyToCommentId!,
+          voiceMessageText,
+          isVoiceMessage: true,
+        );
+      }
+      _voiceMessageService.resetRecordingState();
+      clearReply();
+
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Voice message sent successfully'),
+            backgroundColor: Colors.green,
+            duration: Duration(seconds: 2),
+          ),
+        );
+      }
+    } else {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Failed to send voice message'),
+            backgroundColor: Colors.red,
+            duration: Duration(seconds: 2),
+          ),
+        );
+      }
+    }
+  }
+
+  void discardRecording() => _voiceMessageService.discardRecording();
+  void resetRecordingState() => _voiceMessageService.resetRecordingState();
   String formatDuration(Duration duration) =>
-      _messagesService.formatDuration(duration);
+      _voiceMessageService.formatDuration(duration);
 
   // Add listener methods for voice recording state changes
   void addListener(VoidCallback listener) {
-    _messagesService.addListener(listener);
+    print('CommentService: Adding listener');
+    _voiceMessageService.addListener(listener);
   }
 
   void removeListener(VoidCallback listener) {
-    _messagesService.removeListener(listener);
+    print('CommentService: Removing listener');
+    _voiceMessageService.removeListener(listener);
   }
 
   String? get replyToCommentId => _replyToCommentId;
@@ -341,7 +445,7 @@ class CommentService {
 
   void dispose() {
     textController.dispose();
-    _messagesService.dispose();
+    _voiceMessageService.dispose();
   }
 }
 
