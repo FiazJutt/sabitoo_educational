@@ -11,6 +11,7 @@ class SearchBarWidget extends StatelessWidget {
   final Color? borderColor;
   final Color? hintColor;
   final double borderRadius;
+  final FocusNode? focusNode; // Add focusNode parameter
 
   const SearchBarWidget({
     super.key,
@@ -23,6 +24,7 @@ class SearchBarWidget extends StatelessWidget {
     this.borderColor = const Color(0xFFE5E7EB),
     this.hintColor = const Color(0xFF9CA3AF),
     this.borderRadius = 12.0,
+    this.focusNode, // Add focusNode to constructor
   });
 
   @override
@@ -59,6 +61,7 @@ class SearchBarWidget extends StatelessWidget {
           fillColor: backgroundColor, // map to MyFields param
           hintColor: hintColor,
           borderRadius: borderRadius,
+          focusNode: focusNode, // Pass focusNode to MyFields
         ),
         // child: TextField(
         //   controller: controller,

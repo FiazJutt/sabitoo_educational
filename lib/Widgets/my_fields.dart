@@ -79,7 +79,9 @@ class MyFields {
           focusedBorder: InputBorder.none,
           errorBorder: InputBorder.none,
           disabledBorder: InputBorder.none,
-          contentPadding: contentPadding ?? const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+          contentPadding:
+              contentPadding ??
+              const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           counterText: '',
         ),
       ),
@@ -137,12 +139,12 @@ class MyFields {
             dropdownColor: fillColor ?? Colors.white,
             hint: hintText != null
                 ? Text(
-              hintText,
-              style: TextStyle(
-                color: hintColor ?? const Color(0xFF9CA3AF),
-                fontSize: 14,
-              ),
-            )
+                    hintText,
+                    style: TextStyle(
+                      color: hintColor ?? const Color(0xFF9CA3AF),
+                      fontSize: 14,
+                    ),
+                  )
                 : null,
             items: items.map((T item) {
               return DropdownMenuItem<T>(
@@ -284,23 +286,19 @@ class MyFields {
     Color? textColor,
     Color? hintColor,
     double? height,
-    double borderRadius = 5, VoidCallback? onTap, required bool enabled, Color? backgroundColor,
+    double borderRadius = 5,
+    VoidCallback? onTap,
+    required bool enabled,
+    Color? backgroundColor,
+    FocusNode? focusNode,
   }) {
     return textField(
       controller: controller,
       hintText: hintText,
-      prefixIcon: const Icon(
-        Icons.search,
-        color: Color(0xFF9CA3AF),
-        size: 20,
-      ),
+      prefixIcon: const Icon(Icons.search, color: Color(0xFF9CA3AF), size: 20),
       suffixIcon: controller.text.isNotEmpty
           ? IconButton(
-              icon: const Icon(
-                Icons.close,
-                color: Color(0xFF9CA3AF),
-                size: 20,
-              ),
+              icon: const Icon(Icons.close, color: Color(0xFF9CA3AF), size: 20),
               onPressed: () {
                 controller.clear();
                 if (onClear != null) onClear();
@@ -316,7 +314,7 @@ class MyFields {
       hintColor: hintColor,
       height: height,
       borderRadius: borderRadius,
+      focusNode: focusNode,
     );
   }
-
 }

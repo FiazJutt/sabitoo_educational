@@ -10,6 +10,8 @@ class UserProfileProvider with ChangeNotifier {
   String? _userRole;
   String? _userSchool;
   String? _userPhotoUrl;
+  String? _userEmail; // Add email field
+  String? _userPhone; // Add phone field
   int _followerCount = 0;
   int _followingCount = 0;
   int _postCount = 0;
@@ -29,6 +31,8 @@ class UserProfileProvider with ChangeNotifier {
   String? get userRole => _userRole;
   String? get userSchool => _userSchool;
   String? get userPhotoUrl => _userPhotoUrl;
+  String? get userEmail => _userEmail; // Add email getter
+  String? get userPhone => _userPhone; // Add phone getter
   int get followerCount => _followerCount;
   int get followingCount => _followingCount;
   int get postCount => _postCount;
@@ -88,6 +92,8 @@ class UserProfileProvider with ChangeNotifier {
       _userRole = userData['role'];
       _userSchool = userData['school'];
       _userPhotoUrl = userData['photoUrl'];
+      _userEmail = userData['email']; // Store email
+      _userPhone = userData['phone']; // Store phone
       _followerCount = followerCount;
       _followingCount = followingCount;
       _postCount = posts.length;
@@ -123,12 +129,16 @@ class UserProfileProvider with ChangeNotifier {
       String? school;
       String? name = user.displayName;
       String? photoUrl = user.photoURL;
+      String? email = user.email;
+      String? phone;
 
       if (userSnap.exists) {
         final m = (userSnap.value as Map?) ?? {};
         role = m['role']?.toString();
         school = m['school']?.toString();
         name = m['name']?.toString() ?? name;
+        email = m['email']?.toString() ?? email;
+        phone = m['phoneNumber']?.toString();
       }
 
       // Also check UsersByUid for consistency
@@ -151,6 +161,8 @@ class UserProfileProvider with ChangeNotifier {
         'role': role,
         'school': school,
         'photoUrl': photoUrl,
+        'email': email,
+        'phone': phone,
       };
     } catch (e) {
       print('Error fetching user metadata: $e');
@@ -159,6 +171,8 @@ class UserProfileProvider with ChangeNotifier {
         'role': null,
         'school': null,
         'photoUrl': user.photoURL,
+        'email': user.email,
+        'phone': null,
       };
     }
   }
@@ -312,6 +326,46 @@ class UserProfileProvider with ChangeNotifier {
       notifyListeners();
     } catch (e) {
       print('Error updating student help subjects: $e');
+      rethrow;
+    }
+  }
+
+  // Update user name
+  Future<void> updateUserName(String name) async {
+    if (_userId == null) return;
+
+    try {
+      final user = FirebaseAuth.instance.currentUser;
+      if (user == null) return;
+
+      // Update display name in Firebase Auth
+      await user.updateDisplayName(name);
+
+      // Update name in UserAuthData
+      String emailKey = (user.email ?? user.uid).replaceAll('.', '_');
+      await FirebaseDatabase.instance
+          .ref('UsersData')
+          .child('UserAuthData')
+          .child(emailKey)
+          .update({
+        'name': name,
+        'updatedAt': ServerValue.timestamp,
+      });
+
+      // Update name in UsersByUid
+      await FirebaseDatabase.instance
+          .ref('UsersData')
+          .child('UsersByUid')
+          .child(_userId!)
+          .update({
+        'name': name,
+        'updatedAt': ServerValue.timestamp,
+      });
+
+      _userName = name;
+      notifyListeners();
+    } catch (e) {
+      print('Error updating user name: $e');
       rethrow;
     }
   }

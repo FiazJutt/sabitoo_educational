@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:sabitoo/screens/home/widgets/post_share_dialog.dart';
 import 'package:sabitoo/screens/market_place/market_place_screen.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:sabitoo/screens/profile_screen/profile_screen.dart';
 import '../home/widgets/create_post_dialog.dart';
 import '../home/widgets/category_tabs_widget.dart';
@@ -14,6 +13,8 @@ import 'home_backend.dart';
 import 'package:provider/provider.dart';
 import '../../providers/post_provider.dart';
 import 'widgets/post_card.dart';
+import 'package:flutter_keyboard_visibility/flutter_keyboard_visibility.dart';
+import 'dart:async';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -27,6 +28,8 @@ class _HomeScreenState extends State<HomeScreen> {
   int _selectedBottomNavIndex = 0;
   final TextEditingController _searchController = TextEditingController();
   late final HomeBackend _backend;
+  late final FocusNode _searchFocusNode;
+  late StreamSubscription<bool> _keyboardSubscription;
 
   //# Category tabs
   final List<String> _categories = [
@@ -45,19 +48,34 @@ class _HomeScreenState extends State<HomeScreen> {
   ];
 
   @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
-  }
-
-  @override
   void initState() {
     super.initState();
+    _searchFocusNode = FocusNode();
+
+    // Add keyboard visibility listener
+    _keyboardSubscription = KeyboardVisibilityController().onChange.listen((
+      bool visible,
+    ) {
+      if (!visible && _searchFocusNode.hasFocus) {
+        // Keyboard is hidden and search bar is focused, unfocus it
+        _searchFocusNode.unfocus();
+        setState(() {}); // Trigger rebuild to update UI
+      }
+    });
+
     // Delay until context is available for provider
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _backend = HomeBackend(context);
       _backend.init();
     });
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    _searchFocusNode.dispose();
+    _keyboardSubscription.cancel();
+    super.dispose();
   }
 
   @override
@@ -77,23 +95,32 @@ class _HomeScreenState extends State<HomeScreen> {
       }
     }
 
-    return Scaffold(
-      //* Body
-      body: bodyByTab(),
-      bottomNavigationBar: BottomNavigationWidget(
-        currentIndex: _selectedBottomNavIndex,
-        onTap: (index) {
-          if (index == 2) {
-            showCreatePostDialog(context);
-          } else {
-            setState(() {
-              _selectedBottomNavIndex = index;
-            });
-          }
-        },
-        items: _bottomNavItems,
-      ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+    return KeyboardVisibilityBuilder(
+      builder: (context, isKeyboardVisible) {
+        return Scaffold(
+          //* Body
+          body: bodyByTab(),
+          bottomNavigationBar: isKeyboardVisible
+              ? const SizedBox.shrink() // Hide bottom nav when keyboard is visible
+              : BottomNavigationWidget(
+                  currentIndex: _selectedBottomNavIndex,
+                  onTap: (index) {
+                    if (index == 2) {
+                      showCreatePostDialog(context);
+                    } else {
+                      // Unfocus search when navigating to other tabs
+                      _searchFocusNode.unfocus();
+                      setState(() {
+                        _selectedBottomNavIndex = index;
+                      });
+                    }
+                  },
+                  items: _bottomNavItems,
+                ),
+          floatingActionButtonLocation:
+              FloatingActionButtonLocation.centerDocked,
+        );
+      },
     );
   }
 
@@ -133,8 +160,13 @@ class _HomeScreenState extends State<HomeScreen> {
           //# Search Bar
           SearchBarWidget(
             controller: _searchController,
+            focusNode: _searchFocusNode,
             onChanged: (value) {
               context.read<PostProvider>().query = value;
+            },
+            onTap: () {
+              // Request focus when tapped
+              FocusScope.of(context).requestFocus(_searchFocusNode);
             },
           ),
 
